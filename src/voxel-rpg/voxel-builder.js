@@ -549,21 +549,23 @@ export function buildOverlookWorld(THREE, kit) {
   const portal = new THREE.Group();
   portal.position.set(-4.8, 0.65, 3.2);
   portal.rotation.y = 0.55;
-  box(portal, 4.0, 0.45, 1.5, 0, 0.22, 0, null, { tex: 'mossyStone', tileSize: 1.6 });
-  box(portal, 3.4, 0.28, 1.2, 0, 0.55, 0, null, { tex: 'mossyStone', tileSize: 1.6 });
+  const portalMeshGroup = new THREE.Group();
+  portal.add(portalMeshGroup);
+  box(portalMeshGroup, 4.0, 0.45, 1.5, 0, 0.22, 0, null, { tex: 'mossyStone', tileSize: 1.6 });
+  box(portalMeshGroup, 3.4, 0.28, 1.2, 0, 0.55, 0, null, { tex: 'mossyStone', tileSize: 1.6 });
   // Pillars built with stepped plinth & capitals
   for (const px of [-1.25, 1.25]) {
-    box(portal, 0.92, 0.4, 0.96, px, 0.86, 0, null, { tex: 'mossyStone', tileSize: 1.4 });
-    box(portal, 0.76, 2.6, 0.82, px, 2.35, 0, null, { tex: 'mossyStone', tileSize: 1.5 });
-    box(portal, 0.94, 0.32, 0.96, px, 3.76, 0, null, { tex: 'mossyStone', tileSize: 1.4 });
+    box(portalMeshGroup, 0.92, 0.4, 0.96, px, 0.86, 0, null, { tex: 'mossyStone', tileSize: 1.4 });
+    box(portalMeshGroup, 0.76, 2.6, 0.82, px, 2.35, 0, null, { tex: 'mossyStone', tileSize: 1.5 });
+    box(portalMeshGroup, 0.94, 0.32, 0.96, px, 3.76, 0, null, { tex: 'mossyStone', tileSize: 1.4 });
   }
   // Stepped arch voussoirs
-  box(portal, 3.4, 0.55, 0.94, 0, 4.18, 0, null, { tex: 'mossyStone', tileSize: 1.5 });
-  box(portal, 2.4, 0.45, 0.9, 0, 4.65, 0, null, { tex: 'mossyStone', tileSize: 1.5 });
-  box(portal, 1.2, 0.35, 0.86, 0, 5.02, 0, null, { tex: 'mossyStone', tileSize: 1.4 });
+  box(portalMeshGroup, 3.4, 0.55, 0.94, 0, 4.18, 0, null, { tex: 'mossyStone', tileSize: 1.5 });
+  box(portalMeshGroup, 2.4, 0.45, 0.9, 0, 4.65, 0, null, { tex: 'mossyStone', tileSize: 1.5 });
+  box(portalMeshGroup, 1.2, 0.35, 0.86, 0, 5.02, 0, null, { tex: 'mossyStone', tileSize: 1.4 });
   // Moss clusters on arch
-  box(portal, 0.55, 0.26, 0.92, -1.0, 4.46, 0.04, null, { tex: 'foliage', tileSize: 1.2 });
-  box(portal, 0.65, 0.24, 0.92, 0.85, 4.52, -0.04, null, { tex: 'foliage', tileSize: 1.2 });
+  box(portalMeshGroup, 0.55, 0.26, 0.92, -1.0, 4.46, 0.04, null, { tex: 'foliage', tileSize: 1.2 });
+  box(portalMeshGroup, 0.65, 0.24, 0.92, 0.85, 4.52, -0.04, null, { tex: 'foliage', tileSize: 1.2 });
 
   // Glowing Cyan Rune Sigil Core
   const runeCore = new THREE.Group();
@@ -582,7 +584,7 @@ export function buildOverlookWorld(THREE, kit) {
     emissive: 0x38e8ff,
     emissiveIntensity: 2.3,
   });
-  portal.add(runeCore);
+  portalMeshGroup.add(runeCore);
 
   // Floating cyan micro-voxel motes around portal
   const portalMotes = [];
@@ -697,32 +699,35 @@ export function buildOverlookWorld(THREE, kit) {
   castle.position.set(7.5, 4.5, -24);
   box(castle, 14, 12, 10, 0, -6.5, 0, null, { tex: 'cliffDirt', tileSize: 3.0 });
   box(castle, 14.4, 1.3, 10.4, 0, 0.2, 0, null, { tex: 'grassTop', tileSize: 2.5 });
+  const castleKeep = new THREE.Group();
+  castleKeep.position.set(0, 0.85, 0);
+  castle.add(castleKeep);
   // Curtain walls & battlements
-  box(castle, 9.8, 4.6, 6.4, 0, 3.1, 0, null, { tex: 'stoneBrick', tileSize: 2.2 });
+  box(castleKeep, 9.8, 4.6, 6.4, 0, 2.25, 0, null, { tex: 'stoneBrick', tileSize: 2.2 });
   for (let cx = -4.2; cx <= 4.2; cx += 1.4) {
-    box(castle, 0.65, 0.6, 0.65, cx, 5.7, 3.0, null, { tex: 'stoneBrick', tileSize: 1.5 });
+    box(castleKeep, 0.65, 0.6, 0.65, cx, 4.85, 3.0, null, { tex: 'stoneBrick', tileSize: 1.5 });
   }
   // Lit castle windows
   for (const wx of [-2.4, 2.4]) {
-    box(castle, 0.55, 0.85, 0.16, wx, 3.4, 3.24, 0xffd166, {
+    box(castleKeep, 0.55, 0.85, 0.16, wx, 2.55, 3.24, 0xffd166, {
       emissive: 0xffa62b,
       emissiveIntensity: 1.4,
     });
   }
   // Central tall keep & stepped terracotta spire
-  box(castle, 3.6, 8.2, 3.6, 0, 5.2, -0.4, null, { tex: 'stoneBrick', tileSize: 2.0 });
-  box(castle, 4.2, 1.5, 4.2, 0, 9.8, -0.4, null, { tex: 'redRoofTile', tileSize: 1.8 });
-  box(castle, 2.8, 1.4, 2.8, 0, 11.2, -0.4, null, { tex: 'redRoofTile', tileSize: 1.6 });
-  box(castle, 1.4, 1.4, 1.4, 0, 12.5, -0.4, null, { tex: 'redRoofTile', tileSize: 1.4 });
-  box(castle, 0.6, 0.9, 0.6, 0, 13.5, -0.4, null, { tex: 'redRoofTile', tileSize: 1.2 });
-  box(castle, 0.18, 1.8, 0.18, 0, 14.6, -0.4, 0xead17c);
-  box(castle, 1.1, 0.55, 0.12, 0.55, 15.1, -0.4, 0xe8b938);
+  box(castleKeep, 3.6, 8.2, 3.6, 0, 4.35, -0.4, null, { tex: 'stoneBrick', tileSize: 2.0 });
+  box(castleKeep, 4.2, 1.5, 4.2, 0, 8.95, -0.4, null, { tex: 'redRoofTile', tileSize: 1.8 });
+  box(castleKeep, 2.8, 1.4, 2.8, 0, 10.35, -0.4, null, { tex: 'redRoofTile', tileSize: 1.6 });
+  box(castleKeep, 1.4, 1.4, 1.4, 0, 11.65, -0.4, null, { tex: 'redRoofTile', tileSize: 1.4 });
+  box(castleKeep, 0.6, 0.9, 0.6, 0, 12.65, -0.4, null, { tex: 'redRoofTile', tileSize: 1.2 });
+  box(castleKeep, 0.18, 1.8, 0.18, 0, 13.75, -0.4, 0xead17c);
+  box(castleKeep, 1.1, 0.55, 0.12, 0.55, 14.25, -0.4, 0xe8b938);
   // Flanking towers
   for (const sx of [-4.5, 4.5]) {
-    box(castle, 2.4, 6.4, 2.4, sx, 4.2, 1.6, null, { tex: 'stoneBrick', tileSize: 1.8 });
-    box(castle, 2.9, 1.3, 2.9, sx, 7.9, 1.6, null, { tex: 'redRoofTile', tileSize: 1.6 });
-    box(castle, 1.6, 1.2, 1.6, sx, 9.1, 1.6, null, { tex: 'redRoofTile', tileSize: 1.4 });
-    box(castle, 0.7, 0.9, 0.7, sx, 10.1, 1.6, null, { tex: 'redRoofTile', tileSize: 1.2 });
+    box(castleKeep, 2.4, 6.4, 2.4, sx, 3.35, 1.6, null, { tex: 'stoneBrick', tileSize: 1.8 });
+    box(castleKeep, 2.9, 1.3, 2.9, sx, 7.05, 1.6, null, { tex: 'redRoofTile', tileSize: 1.6 });
+    box(castleKeep, 1.6, 1.2, 1.6, sx, 8.25, 1.6, null, { tex: 'redRoofTile', tileSize: 1.4 });
+    box(castleKeep, 0.7, 0.9, 0.7, sx, 9.25, 1.6, null, { tex: 'redRoofTile', tileSize: 1.2 });
   }
   root.add(castle);
 
@@ -761,7 +766,17 @@ export function buildOverlookWorld(THREE, kit) {
   dragon.add(rightWing);
   root.add(dragon);
 
-  root.userData = { runeCore, portalMotes, waterDrops, dragon, leftWing, rightWing };
+  root.userData = {
+    runeCore,
+    portalMeshGroup,
+    bridge,
+    castleKeep,
+    portalMotes,
+    waterDrops,
+    dragon,
+    leftWing,
+    rightWing,
+  };
   return root;
 }
 

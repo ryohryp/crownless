@@ -355,4 +355,5 @@ refreshUI();
 window.CrownlessVoxel = {
   getState: () => state,
   getRendererMode: () => renderer.mode,
+  getLoadedModels: () => renderer.getLoadedModels(),
 };

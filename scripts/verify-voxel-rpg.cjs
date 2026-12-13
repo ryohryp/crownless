@@ -67,7 +67,11 @@ function startServer() {
       });
 
       await page.goto(url + '/', { waitUntil: 'networkidle' });
-      await page.waitForFunction(() => Boolean(window.CrownlessVoxel?.getState?.()));
+      await page.waitForFunction(
+        () =>
+          Boolean(window.CrownlessVoxel?.getState?.()) &&
+          (window.CrownlessVoxel?.getLoadedModels?.().length || 0) >= 6
+      );
       await page.waitForTimeout(350);
 
       const overflow = await page.evaluate(
@@ -94,7 +98,11 @@ function startServer() {
     page.on('pageerror', (e) => errors.push(e.message));
 
     await page.goto(url + '/', { waitUntil: 'networkidle' });
-    await page.waitForFunction(() => Boolean(window.CrownlessVoxel?.getState?.()));
+    await page.waitForFunction(
+      () =>
+        Boolean(window.CrownlessVoxel?.getState?.()) &&
+        (window.CrownlessVoxel?.getLoadedModels?.().length || 0) >= 6
+    );
     await page.waitForTimeout(350);
     await page.screenshot({ path: path.join(outDir, 'voxel-overlook-phone.png') });
 

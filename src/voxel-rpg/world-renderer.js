@@ -1,4 +1,5 @@
 import * as THREE from '../../vendor/three.module.min.js';
+import { GLTFLoader } from '../../vendor/GLTFLoader.js';
 import {
   createVoxelKit,
   buildVoxelHero,
@@ -8,6 +9,13 @@ import {
   buildTownForgeWorld,
   buildWeaponMesh,
 } from './voxel-builder.js';
+
+const WEAPON_GLB_MAP = {
+  rusty: 'assets/models/weapon_rusty.glb',
+  iron: 'assets/models/weapon_iron.glb',
+  rune: 'assets/models/weapon_rune.glb',
+  dragon: 'assets/models/weapon_dragon.glb',
+};
 
 const SCENE_BG = {
   overlook: 0x3b4875,
@@ -35,6 +43,11 @@ export class WorldRenderer {
     this.shakeTimer = 0;
     this.revealActive = false;
     this.disposed = false;
+    this.gltfLoader = new GLTFLoader();
+    this.glbPromiseCache = new Map();
+    this.loadedModelKeys = new Set();
+    this.glbHeroRoot = null;
+    this.glbWeaponAnchor = null;
 
     this._init();
   }
@@ -106,7 +119,122 @@ export class WorldRenderer {
 
     this._applySceneVisibility();
     this.resize();
+    this._loadBlenderAssets();
     this._startLoop();
+  }
+
+  getLoadedModels() {
+    return Array.from(this.loadedModelKeys);
+  }
+
+  _prepareGlbMesh(obj) {
+    obj.traverse((child) => {
+      if (!child.isMesh) return;
+      if (child.material?.name === 'VoxelEmissive') {
+        child.material = new THREE.MeshBasicMaterial({
+          vertexColors: true,
+          toneMapped: false,
+        });
+      } else {
+        child.castShadow = true;
+        child.receiveShadow = true;
+      }
+    });
+    return obj;
+  }
+
+  _fetchGlb(key, url) {
+    if (!this.glbPromiseCache.has(key)) {
+      const p = new Promise((resolve, reject) => {
+        this.gltfLoader.load(
+          url,
+          (gltf) => {
+            this.loadedModelKeys.add(key);
+            resolve(gltf.scene);
+          },
+          undefined,
+          reject
+        );
+      });
+      this.glbPromiseCache.set(key, p);
+    }
+    return this.glbPromiseCache.get(key).then((scene) => this._prepareGlbMesh(scene.clone(true)));
+  }
+
+  _loadBlenderAssets() {
+    if (this.mode !== 'webgl') return;
+
+    // 1. Hero body + equipped weapon
+    this._fetchGlb('hero', 'assets/models/hero.glb')
+      .then((heroMesh) => {
+        if (this.disposed) return;
+        while (this.hero.children.length > 0) {
+          this.hero.remove(this.hero.children[0]);
+        }
+        this.glbHeroRoot = new THREE.Group();
+        this.glbHeroRoot.add(heroMesh);
+        this.glbWeaponAnchor = new THREE.Group();
+        this.glbWeaponAnchor.position.set(0.54, 0.72, 0.16);
+        this.glbWeaponAnchor.rotation.x = Math.PI * 0.42;
+        this.glbHeroRoot.add(this.glbWeaponAnchor);
+        this.hero.add(this.glbHeroRoot);
+        this.setHeroWeapon(this.currentWeaponTier);
+      })
+      .catch(() => {});
+
+    // 2. Overlook architecture (Rune Portal, Castle, Stone Bridge)
+    this._fetchGlb('rune_portal', 'assets/models/rune_portal.glb')
+      .then((portalGlb) => {
+        if (this.disposed) return;
+        const container = this.overlookGroup.userData.portalMeshGroup;
+        if (container) {
+          while (container.children.length > 0) container.remove(container.children[0]);
+          container.add(portalGlb);
+        }
+      })
+      .catch(() => {});
+
+    this._fetchGlb('castle', 'assets/models/castle.glb')
+      .then((castleGlb) => {
+        if (this.disposed) return;
+        const keep = this.overlookGroup.userData.castleKeep;
+        if (keep) {
+          while (keep.children.length > 0) keep.remove(keep.children[0]);
+          castleGlb.scale.setScalar(1.15);
+          keep.add(castleGlb);
+        }
+      })
+      .catch(() => {});
+
+    this._fetchGlb('stone_bridge', 'assets/models/stone_bridge.glb')
+      .then((bridgeGlb) => {
+        if (this.disposed) return;
+        const bridge = this.overlookGroup.userData.bridge;
+        if (bridge) {
+          while (bridge.children.length > 0) bridge.remove(bridge.children[0]);
+          bridgeGlb.position.set(0, 3.3, 0);
+          bridgeGlb.scale.setScalar(1.06);
+          bridge.add(bridgeGlb);
+        }
+      })
+      .catch(() => {});
+
+    // 3. Ruin Guardian Boss
+    this._applyGuardianGlbIfNeeded(this.currentGuardianId);
+  }
+
+  _applyGuardianGlbIfNeeded(guardianId) {
+    if (guardianId !== 'ruin_guardian') return;
+    this._fetchGlb('ruin_guardian', 'assets/models/ruin_guardian.glb')
+      .then((guardianGlb) => {
+        if (this.disposed || this.currentGuardianId !== 'ruin_guardian') return;
+        const guardian = this.battleGroup?.userData?.guardian;
+        if (!guardian) return;
+        while (guardian.children.length > 0) guardian.remove(guardian.children[0]);
+        guardian.userData = { isGlb: true };
+        guardian.add(guardianGlb);
+      })
+      .catch(() => {});
   }
 
   resize() {
@@ -142,14 +270,35 @@ export class WorldRenderer {
     }
     this.battleGroup = buildDungeonArena(THREE, this.kit, guardianId);
     this.scene.add(this.battleGroup);
+    this._applyGuardianGlbIfNeeded(guardianId);
     this._applySceneVisibility();
   }
 
   setHeroWeapon(weaponTier) {
     this.currentWeaponTier = weaponTier || 'rusty';
-    if (this.mode === 'webgl' && this.hero) {
-      setHeroWeaponTier(THREE, this.kit, this.hero, this.currentWeaponTier);
+    if (this.mode !== 'webgl' || !this.hero) return;
+    if (this.glbWeaponAnchor) {
+      while (this.glbWeaponAnchor.children.length > 0) {
+        this.glbWeaponAnchor.remove(this.glbWeaponAnchor.children[0]);
+      }
+      const glbUrl = WEAPON_GLB_MAP[this.currentWeaponTier];
+      if (glbUrl) {
+        const expectedTier = this.currentWeaponTier;
+        this._fetchGlb(`weapon_${expectedTier}`, glbUrl)
+          .then((wMesh) => {
+            if (this.disposed || this.currentWeaponTier !== expectedTier || !this.glbWeaponAnchor) return;
+            while (this.glbWeaponAnchor.children.length > 0) {
+              this.glbWeaponAnchor.remove(this.glbWeaponAnchor.children[0]);
+            }
+            this.glbWeaponAnchor.add(wMesh);
+          })
+          .catch(() => {});
+      } else {
+        this.glbWeaponAnchor.add(buildWeaponMesh(THREE, this.kit, this.currentWeaponTier));
+      }
+      return;
     }
+    setHeroWeaponTier(THREE, this.kit, this.hero, this.currentWeaponTier);
   }
 
   showForgeReveal(weaponTier) {
@@ -159,9 +308,26 @@ export class WorldRenderer {
     while (showcasePivot.children.length > 0) {
       showcasePivot.remove(showcasePivot.children[0]);
     }
-    const weaponMesh = buildWeaponMesh(THREE, this.kit, weaponTier || 'dragon');
-    weaponMesh.scale.setScalar(1.35);
-    showcasePivot.add(weaponMesh);
+    const tier = weaponTier || 'dragon';
+    const glbUrl = WEAPON_GLB_MAP[tier];
+    if (glbUrl) {
+      this._fetchGlb(`weapon_${tier}`, glbUrl)
+        .then((wMesh) => {
+          if (this.disposed || !this.revealActive) return;
+          while (showcasePivot.children.length > 0) showcasePivot.remove(showcasePivot.children[0]);
+          wMesh.scale.setScalar(1.4);
+          showcasePivot.add(wMesh);
+        })
+        .catch(() => {
+          const fallback = buildWeaponMesh(THREE, this.kit, tier);
+          fallback.scale.setScalar(1.35);
+          showcasePivot.add(fallback);
+        });
+    } else {
+      const weaponMesh = buildWeaponMesh(THREE, this.kit, tier);
+      weaponMesh.scale.setScalar(1.35);
+      showcasePivot.add(weaponMesh);
+    }
     revealStage.visible = true;
   }
 
@@ -329,30 +495,45 @@ export class WorldRenderer {
     const t = this.animTime;
     const isWalking = this._updateOverlookWalk(dt);
 
-    // Hero idle / walk / attack limb animation
-    const { leftLeg, rightLeg, leftArm, rightArm, cloak } = this.hero.userData;
-    if (isWalking) {
-      const swing = Math.sin(t * 11) * 0.55;
-      leftLeg.rotation.x = swing;
-      rightLeg.rotation.x = -swing;
-      leftArm.rotation.x = -swing * 0.7;
-      rightArm.rotation.x = swing * 0.5;
-    } else {
-      leftLeg.rotation.x = 0;
-      rightLeg.rotation.x = 0;
-      leftArm.rotation.x = Math.sin(t * 2.2) * 0.06;
-      if (this.slashTimer <= 0) {
-        rightArm.rotation.x = -0.18 + Math.sin(t * 2.2) * 0.06;
+    // Hero idle / walk / attack limb animation (works for both GLB and procedural fallback)
+    if (this.glbHeroRoot) {
+      if (isWalking) {
+        this.glbHeroRoot.position.y = Math.abs(Math.sin(t * 11)) * 0.08;
+        this.glbHeroRoot.rotation.z = Math.sin(t * 11) * 0.045;
+      } else {
+        this.glbHeroRoot.position.y = Math.sin(t * 2.2) * 0.025;
+        this.glbHeroRoot.rotation.z = 0;
       }
+      if (this.glbWeaponAnchor && this.slashTimer <= 0) {
+        this.glbWeaponAnchor.rotation.x = Math.PI * 0.42 + Math.sin(t * 2.2) * 0.05;
+      }
+    } else if (this.hero.userData?.leftLeg) {
+      const { leftLeg, rightLeg, leftArm, rightArm, cloak } = this.hero.userData;
+      if (isWalking) {
+        const swing = Math.sin(t * 11) * 0.55;
+        leftLeg.rotation.x = swing;
+        rightLeg.rotation.x = -swing;
+        leftArm.rotation.x = -swing * 0.7;
+        rightArm.rotation.x = swing * 0.5;
+      } else {
+        leftLeg.rotation.x = 0;
+        rightLeg.rotation.x = 0;
+        leftArm.rotation.x = Math.sin(t * 2.2) * 0.06;
+        if (this.slashTimer <= 0) {
+          rightArm.rotation.x = -0.18 + Math.sin(t * 2.2) * 0.06;
+        }
+      }
+      cloak.rotation.x = 0.08 + Math.sin(t * 3.1) * 0.06;
     }
-    cloak.rotation.x = 0.08 + Math.sin(t * 3.1) * 0.06;
 
     // Overlook world ambient animations
     if (this.overlookGroup.visible) {
       const { runeCore, portalMotes, waterDrops, dragon, leftWing, rightWing } =
         this.overlookGroup.userData;
-      runeCore.rotation.z = t * 0.85;
-      runeCore.position.y = 2.35 + Math.sin(t * 2.5) * 0.14;
+      if (runeCore && runeCore.parent) {
+        runeCore.rotation.z = t * 0.85;
+        runeCore.position.y = 2.35 + Math.sin(t * 2.5) * 0.14;
+      }
       if (portalMotes) {
         for (const mote of portalMotes) {
           const p = (t * 0.9 + mote.userData.phase) % 3.2;
@@ -375,15 +556,23 @@ export class WorldRenderer {
     // Battle arena animations
     if (this.battleGroup.visible) {
       const { guardian, slashArc, slashMat } = this.battleGroup.userData;
-      const { torso, leftArm: gLeft, rightArm: gRight } = guardian.userData;
-      torso.position.y = 2.0 + Math.sin(t * 2.4) * 0.08;
-      gLeft.rotation.x = Math.sin(t * 1.8) * 0.1;
-      gRight.rotation.x = -Math.sin(t * 1.8) * 0.1;
+      const { torso, leftArm: gLeft, rightArm: gRight } = guardian.userData || {};
+      if (torso && gLeft && gRight) {
+        torso.position.y = 2.0 + Math.sin(t * 2.4) * 0.08;
+        gLeft.rotation.x = Math.sin(t * 1.8) * 0.1;
+        gRight.rotation.x = -Math.sin(t * 1.8) * 0.1;
+      } else {
+        guardian.position.y = Math.sin(t * 2.4) * 0.06;
+      }
 
       if (this.slashTimer > 0) {
         this.slashTimer = Math.max(0, this.slashTimer - dt);
         const progress = 1 - this.slashTimer / 0.45;
-        rightArm.rotation.x = -1.7 + progress * 2.4;
+        if (this.glbWeaponAnchor) {
+          this.glbWeaponAnchor.rotation.x = -0.3 + progress * 2.2;
+        } else if (this.hero.userData?.rightArm) {
+          this.hero.userData.rightArm.rotation.x = -1.7 + progress * 2.4;
+        }
         slashMat.opacity = Math.sin(progress * Math.PI) * 0.95;
         slashArc.rotation.z = -0.9 + progress * 1.8;
         slashArc.scale.setScalar(0.9 + progress * 0.35);
@@ -397,12 +586,17 @@ export class WorldRenderer {
         if (this.enemyAttackMode === 'hit') {
           guardian.position.x = 1.8 + Math.sin(p * Math.PI * 3) * 0.25;
         } else if (this.enemyAttackMode === 'smash') {
-          gLeft.rotation.x = -Math.sin(p * Math.PI) * 1.3;
-          gRight.rotation.x = -Math.sin(p * Math.PI) * 1.3;
+          if (gLeft && gRight) {
+            gLeft.rotation.x = -Math.sin(p * Math.PI) * 1.3;
+            gRight.rotation.x = -Math.sin(p * Math.PI) * 1.3;
+          } else {
+            guardian.rotation.x = -Math.sin(p * Math.PI) * 0.16;
+          }
           guardian.position.z = -2.2 + Math.sin(p * Math.PI) * 0.9;
         }
       } else {
         guardian.position.set(1.8, 0, -2.2);
+        guardian.rotation.x = 0;
       }
     }
 
