@@ -349,9 +349,17 @@ export class WorldRenderer {
 
     // Overlook world ambient animations
     if (this.overlookGroup.visible) {
-      const { runeCore, waterDrops, dragon, leftWing, rightWing } = this.overlookGroup.userData;
+      const { runeCore, portalMotes, waterDrops, dragon, leftWing, rightWing } =
+        this.overlookGroup.userData;
       runeCore.rotation.z = t * 0.85;
-      runeCore.position.y = 2.25 + Math.sin(t * 2.5) * 0.14;
+      runeCore.position.y = 2.35 + Math.sin(t * 2.5) * 0.14;
+      if (portalMotes) {
+        for (const mote of portalMotes) {
+          const p = (t * 0.9 + mote.userData.phase) % 3.2;
+          mote.position.y = 1.0 + p;
+          mote.position.x = mote.userData.baseX + Math.sin(t * 2 + mote.userData.phase) * 0.16;
+        }
+      }
       for (const drop of waterDrops) {
         drop.position.y = drop.userData.baseY - ((t * drop.userData.speed + drop.userData.phase) % 5.6);
       }
@@ -400,9 +408,16 @@ export class WorldRenderer {
 
     // Town & Blacksmith Forge animations
     if (this.townGroup.visible) {
-      const { fire, hammerArm, revealStage, showcasePivot } = this.townGroup.userData;
+      const { fire, hammerArm, forgeEmbers, revealStage, showcasePivot } = this.townGroup.userData;
       fire.scale.y = 1.1 + Math.sin(t * 11) * 0.2;
       hammerArm.rotation.x = -0.35 + Math.abs(Math.sin(t * 4.5)) * 0.95;
+      if (forgeEmbers) {
+        for (const ember of forgeEmbers) {
+          const rise = (t * 1.4 + ember.userData.phase) % 2.4;
+          ember.position.y = 0.8 + rise;
+          ember.position.x = ember.userData.baseX + Math.sin(t * 3 + ember.userData.phase) * 0.18;
+        }
+      }
       if (revealStage.visible) {
         showcasePivot.rotation.y = t * 1.35;
         showcasePivot.position.y = 1.45 + Math.sin(t * 2.5) * 0.12;
