@@ -37,7 +37,7 @@ export class WorldRenderer {
     this.currentWeaponTier = 'rusty';
     this.keys = new Set();
     this.walkTarget = null;
-    this.heroPos = { x: 0.1, y: 0.0, z: 4.65 };
+    this.heroPos = { x: 0.1, y: 0.0, z: 3.55 };
     this.heroRotY = 2.65; // Facing toward the bridge/castle & slightly angled to camera
     this.animTime = 0;
     this.slashTimer = 0;
