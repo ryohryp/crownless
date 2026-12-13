@@ -5,7 +5,7 @@ export function buildPaintedBackdrop(T, mood) {
   c.height = 512;
   const g = c.getContext('2d');
   const palettes = {
-    valley: ['#293d69', '#8889a1', '#e1a288', '#f7cca1', '#c9b9a0'],
+    valley: ['#28204c', '#4b426d', '#b17085', '#f4a16c', '#b4868e'],
     arena: ['#3b4d6b', '#7c8791', '#b6a295', '#dbc5a1', '#c1bbb2'],
     forge: ['#263956', '#767789', '#e5aa85', '#f3c49c', '#bc9c83'],
   };
@@ -17,7 +17,7 @@ export function buildPaintedBackdrop(T, mood) {
     const size=29+i%7*12;
     g.save(); g.translate(x,y); g.scale(2.4,.39);
     const a=g.createRadialGradient(0,0,1,0,0,size);
-    a.addColorStop(0,i%3 ? '#ffc0a16a':'#b2aec86b'); a.addColorStop(1,'#eac6bd00');
+    a.addColorStop(0,i%3 ? '#ffbd9764':'#ac91ce69'); a.addColorStop(1,'#eac6bd00');
     g.fillStyle=a; g.fillRect(-size,-size,size*2,size*2); g.restore();
   }
   const tex=new T.CanvasTexture(c); tex.colorSpace=T.SRGBColorSpace;

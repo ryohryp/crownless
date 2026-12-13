@@ -36,11 +36,28 @@ const server = spawn(process.execPath, [path.join(__dirname, 'serve-slice.cjs')]
       await page.goto(origin+'/',{waitUntil:'networkidle'});
       await page.waitForFunction(()=>{
         const loaded=window.CrownlessVoxel?.getLoadedModels() || [];
-        return ['hero','painted_valley','painted_arena','painted_forge','ruin_guardian'].every((key)=>loaded.includes(key));
+        return ['hero','painted_valley','painted_arena','painted_forge','ruin_guardian','hd2d_traveler'].every((key)=>loaded.includes(key));
       });
       assert.equal(await page.evaluate(()=>window.CrownlessVoxel.getRendererMode()), 'webgl');
+      assert.deepEqual(await page.evaluate(()=> {
+        const s=window.CrownlessVoxel.getHd2dTravelerState();
+        return [s.depthTest,s.depthWrite,s.alphaCutoff];
+      }),[true,true,.55], 'HD-2D art respects scene depth and has sharp cutout');
       if (width===1280) { await capture('04-overlook'); await page.close(); continue; }
       await capture('04-overlook');
+      const pos=await page.evaluate(()=>window.CrownlessVoxel.getHd2dTravelerState().position);
+      // Exercise the real canvas pointer control, not a synthetic change of scene state.
+      const canvas=page.locator('#world-canvas');
+      await canvas.tap({position:{x:Math.round(width*.36),y:Math.round(844*.60)}});
+      await page.waitForFunction(p=>{
+        const a=window.CrownlessVoxel.getHd2dTravelerState();
+        return Math.hypot(a.position[0]-p[0],a.position[2]-p[2]) > .19 && a.column>0;
+      },pos);
+      await capture('04b-after-canvas-walk');
+      await page.keyboard.down('d');
+      try {
+        await page.waitForFunction(()=>{const a=window.CrownlessVoxel.getHd2dTravelerState();return a.row===2 && a.column>0;});
+      } finally { await page.keyboard.up('d'); }
       await button('bridge-start').click();
       await capture('05-route-choice');
       await button('bridge-quarry').click();
@@ -86,7 +103,7 @@ const server = spawn(process.execPath, [path.join(__dirname, 'serve-slice.cjs')]
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
       assert.deepEqual(errs,[]);
       await page.close();
-      console.log('PASS phone '+width+'px: route, counter, bank, smith, deep, save');
+      console.log('PASS phone '+width+'px: HD-2D canvas walk & facing, route, counter, smith, save');
     }
   } finally {
     if(browser) await browser.close();

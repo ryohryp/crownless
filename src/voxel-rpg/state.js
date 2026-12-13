@@ -271,7 +271,7 @@ export function createInitialState() {
     victories: 0,
     battle: null,
     lastRevealGearId: null,
-    lastLog: '石橋の渓谷から旅立ちの時。素材を集め、遺跡を目指そう。',
+    lastLog: '道をタップして歩く。石橋の下から、最初の遠征へ。',
   };
   return syncHeroCaps(state, true);
 }

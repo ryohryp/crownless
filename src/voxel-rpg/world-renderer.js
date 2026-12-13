@@ -18,6 +18,7 @@ const WEAPON_GLB_MAP = {
 };
 
 import { buildPaintedBackdrop, paintedWeapon, emberMotes, glazePaintedMesh } from './painted-view.js';
+import { addHd2dRiver, loadHd2dTraveler } from './hd2d-traveler.js';
 
 const SCENE_BG = {
   overlook: 0x3b4875,
@@ -36,7 +37,7 @@ export class WorldRenderer {
     this.currentWeaponTier = 'rusty';
     this.keys = new Set();
     this.walkTarget = null;
-    this.heroPos = { x: 0.4, y: 0.0, z: 5.4 };
+    this.heroPos = { x: 0.1, y: 0.0, z: 4.65 };
     this.heroRotY = 2.65; // Facing toward the bridge/castle & slightly angled to camera
     this.animTime = 0;
     this.slashTimer = 0;
@@ -123,7 +124,26 @@ export class WorldRenderer {
     this.resize();
     this._loadBlenderAssets();
     this._loadPaintedStages();
+    void this._loadHd2dTraveler();
     this._startLoop();
+  }
+
+  async _loadHd2dTraveler() {
+    try {
+      const actor=await loadHd2dTraveler(THREE, 'assets/action-forest/crownless-hd2d-traveller.png');
+      if (this.disposed) return;
+      this.hd2dTraveler=actor;
+      actor.update(this.hero.position, this.camera, this.currentSceneName, 0);
+      this.scene.add(actor.sprite, actor.shadow);
+      this.hero.visible=false;
+      this.loadedModelKeys.add('hd2d_traveler');
+    } catch (error) {
+      console.error('HD-2D traveler unavailable:', error.message);
+    }
+  }
+
+  getHd2dTravelerState() {
+    return this.hd2dTraveler?.read() ?? null;
   }
 
   getLoadedModels() {
@@ -239,6 +259,10 @@ export class WorldRenderer {
         const scenicLayer = new THREE.Group();
         model.traverse(glazePaintedMesh);
         scenicLayer.add(buildPaintedBackdrop(THREE, mood), model);
+        if (mood === 'valley') {
+          scenicLayer.userData.river = addHd2dRiver(THREE);
+          scenicLayer.add(scenicLayer.userData.river);
+        }
         if (mood !== 'arena') {
           const motes = emberMotes(THREE, mood);
           scenicLayer.add(motes);
@@ -410,8 +434,12 @@ export class WorldRenderer {
       const ray = new THREE.Raycaster();
       ray.setFromCamera(new THREE.Vector2(nx, -ny), this.camera);
       const hit = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0), new THREE.Vector3());
-      if (hit && hit.z >= 2.3 && hit.z <= 8.0 && hit.x >= -3.6 && hit.x <= 3.8) {
-        this.walkTarget = { x: hit.x, z: hit.z };
+      if (hit) {
+        // Taps across the bridge or on the bank still walk up to the safe edge.
+        this.walkTarget = {
+          x: Math.max(-3.53, Math.min(3.90, hit.x)),
+          z: Math.max(2.68, Math.min(7.72, hit.z)),
+        };
       }
     }
   }
@@ -471,14 +499,14 @@ export class WorldRenderer {
     this.scene.background.setHex(SCENE_BG[this.currentSceneName] || SCENE_BG.overlook);
 
     if (active === 'overlook') {
-      this.scene.fog.color.setHex(0xc6a491);
-      this.scene.fog.density = 0.019;
-      this.hemiLight.color.setHex(0xffdfb8);
-      this.hemiLight.groundColor.setHex(0x2c3b59);
-      this.hemiLight.intensity = 1.1;
-      this.sunLight.color.setHex(0xffc978);
-      this.sunLight.intensity = 2.08;
-      this.sunLight.position.set(-10, 15, 4);
+      this.scene.fog.color.setHex(0x77728e);
+      this.scene.fog.density = 0.021;
+      this.hemiLight.color.setHex(0xc6cae2);
+      this.hemiLight.groundColor.setHex(0x464362);
+      this.hemiLight.intensity = 1.17;
+      this.sunLight.color.setHex(0xffaf63);
+      this.sunLight.intensity = 2.45;
+      this.sunLight.position.set(-12, 11, -7);
       this.pointLight.color.setHex(0x38e8ff);
       this.pointLight.position.set(-4.8, 3.2, 3.2);
       this.pointLight.intensity = 2.4;
@@ -681,6 +709,7 @@ export class WorldRenderer {
 
     for (const decor of this.glbPaintedStages?.values() || []) {
       if (decor.userData.motes) { decor.userData.motes.position.y = Math.sin(t * .9) * .28; decor.userData.motes.rotation.y = t * .075; }
+      if (decor.userData.river) decor.userData.river.material.uniforms.time.value=t;
     }
 
     // Camera framing & subtle sway
@@ -718,10 +747,10 @@ export class WorldRenderer {
       // Frame hero cleanly above bottom HUD while keeping Rune Portal, Bridge, Castle & Dragon in view
       const portrait = this.camera.aspect < 0.75;
       camX = this.heroPos.x * 0.25 + (portrait ? 1.85 : 2.6) + Math.sin(t * 0.35) * 0.12;
-      camY = portrait ? 7.5 : 8.9;
-      camZ = 15.9 + (this.heroPos.z - 5.4) * 0.25;
-      lookX = 2.25 + this.heroPos.x * 0.15;
-      lookY = portrait ? -.42 : .8;
+      camY = portrait ? 6.95 : 8.8;
+      camZ = 15.5 + (this.heroPos.z - 5.4) * 0.25;
+      lookX = 1.9 + this.heroPos.x * 0.2;
+      lookY = portrait ? -.80 : .35;
       lookZ = -5;
     }
 
@@ -734,6 +763,8 @@ export class WorldRenderer {
     this.camera.position.lerp(new THREE.Vector3(camX, camY, camZ), Math.min(1, dt * 6));
     this.cameraLookAt.lerp(new THREE.Vector3(lookX, lookY, lookZ), Math.min(1, dt * 6));
     this.camera.lookAt(this.cameraLookAt);
+    this.camera.updateMatrixWorld();
+    this.hd2dTraveler?.update(this.hero.position,this.camera,this.currentSceneName,dt,this.slashTimer > .12);
   }
 
   _drawFallback2D() {
