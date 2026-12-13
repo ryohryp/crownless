@@ -120,7 +120,10 @@ function handleAction(action, targetEl) {
   if (action === 'bridge-start' || action === 'bridge-quarry' || action === 'bridge-ledge') {
     activeDrawer = null;
     if (action === 'bridge-start') beginBridgeSurvey(state);
-    else chooseBridgeRoute(state, action === 'bridge-quarry' ? 'quarry' : 'ledge');
+    else {
+      const route = action === 'bridge-quarry' ? 'quarry' : 'ledge';
+      if (chooseBridgeRoute(state, route).ok) renderer.setPaintedRoute(route);
+    }
     refreshUI();
     return;
   }

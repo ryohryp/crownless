@@ -23,6 +23,7 @@ const server = spawn(process.execPath, [path.join(__dirname, 'serve-slice.cjs')]
       const page = await browser.newPage({viewport:{width,height:width===1280?800:844},isMobile:width<500,hasTouch:width<500});
       const errs = [];
       page.on('pageerror',e=>errs.push(e.message));
+      page.on('console', m=>{ if(m.type()==='error') errs.push('console: '+m.text()); });
       page.on('response',r=>{if(r.url().startsWith(origin)&&r.status()>=400) errs.push(r.status()+' '+r.url());});
       const button = key => page.locator('[data-action="'+key+'"]');
       const skill = key => page.locator('[data-battle-skill="'+key+'"]');
@@ -33,7 +34,10 @@ const server = spawn(process.execPath, [path.join(__dirname, 'serve-slice.cjs')]
         await page.screenshot({path:path.join(out,key+'-'+width+'.png')});
       };
       await page.goto(origin+'/',{waitUntil:'networkidle'});
-      await page.waitForFunction(()=>window.CrownlessVoxel?.getLoadedModels().includes('hero'));
+      await page.waitForFunction(()=>{
+        const loaded=window.CrownlessVoxel?.getLoadedModels() || [];
+        return ['hero','painted_valley','painted_arena','painted_forge','ruin_guardian'].every((key)=>loaded.includes(key));
+      });
       assert.equal(await page.evaluate(()=>window.CrownlessVoxel.getRendererMode()), 'webgl');
       if (width===1280) { await capture('04-overlook'); await page.close(); continue; }
       await capture('04-overlook');

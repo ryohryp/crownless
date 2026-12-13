@@ -120,7 +120,9 @@ export function renderHud(elements, state, activeDrawer) {
   if (elements.heroLocation) {
     elements.heroLocation.textContent =
       state.scene === 'battle'
-        ? `${state.battle?.landmarkName || target.name}・決戦`
+        ? (state.battle?.bridgeDepth === 'deep' ? '石橋の渓谷・封印の奥'
+           : state.battle?.bridgeDepth === 'outer' ? '石橋の渓谷・橋の下'
+           : `${state.battle?.landmarkName || target.name}・決戦`)
         : state.scene === 'town'
           ? '夕暮れの街・鍛冶場'
           : '現実の位置と連動した世界';
