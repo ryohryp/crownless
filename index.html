@@ -2,14 +2,160 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#2b251b" />
-  <title>Crownless — 霧の向こうへ</title>
-  <meta http-equiv="refresh" content="0; url=expedition.html" />
-  <link rel="canonical" href="expedition.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#141926" />
+  <title>Crownless — クラウンレス | 現実を歩き、もうひとつの世界で冒険するRPG</title>
+  <link rel="stylesheet" href="crownless-voxel.css" />
 </head>
 <body>
-  <p><a href="expedition.html">Crownless を開く</a></p>
-  <script>location.replace('expedition.html' + location.search + location.hash);</script>
+  <main id="game-shell">
+    <canvas id="world-canvas" aria-label="Crownless 3Dボクセルワールド"></canvas>
+    <div id="floating-numbers" aria-live="polite"></div>
+
+    <!-- Top HUD: Title Crest + Boss Bar + Circular Minimap -->
+    <header class="hud-top">
+      <div class="title-crest">
+        <div class="title-row">
+          <svg class="crown-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M3 18h18v2H3v-2zm0-2L2 7l5.5 4L12 4l4.5 7L22 7l-1 9H3z" />
+          </svg>
+          <h1 class="game-title">Crownless</h1>
+        </div>
+        <div class="game-sub">― クラウンレス ―</div>
+        <div class="game-tagline">現実を歩き、<br />もうひとつの世界で冒険するRPG</div>
+      </div>
+
+      <button id="minimap-trigger" class="minimap-wrap" type="button" aria-label="現実連動マップを開く">
+        <div class="minimap-ring">
+          <canvas id="minimap-canvas" width="112" height="112"></canvas>
+        </div>
+        <span id="distance-badge" class="distance-pill">📍 あと 1.2 km</span>
+      </button>
+    </header>
+
+    <!-- Boss HUD (Visible during Guardian Battle) -->
+    <section id="boss-hud" class="boss-hud" hidden aria-label="守護者ステータス">
+      <div id="boss-name" class="boss-name">遺跡の守護者 Lv.28</div>
+      <div class="bar-track">
+        <div id="boss-hp-bar" class="bar-fill boss" style="width: 100%"></div>
+      </div>
+      <div class="boss-meta">
+        <span id="boss-hp-text">620 / 620</span>
+        <span id="boss-telegraph" class="telegraph-badge">予兆: 岩砕きの構え</span>
+      </div>
+    </section>
+
+    <!-- Modal / Drawer Layer -->
+    <section id="drawer-overlay" class="drawer-overlay" hidden aria-live="polite"></section>
+    <section id="forge-reveal-modal" class="reveal-modal" hidden aria-live="assertive"></section>
+
+    <!-- Bottom HUD: Log + Material Strip + Contextual Action Bar + Hero Status + 6-Icon Dock -->
+    <footer class="hud-bottom">
+      <div id="status-log" class="status-log" role="status">石橋の渓谷から旅立ちの時。</div>
+      <div id="material-strip" class="material-strip" aria-label="所持素材"></div>
+      <div id="action-bar" class="action-bar"></div>
+
+      <div class="bottom-controls">
+        <div class="hero-hud">
+          <div class="hero-portrait" aria-hidden="true">
+            <!-- Voxel Hero Portrait SVG -->
+            <svg viewBox="0 0 32 32" shape-rendering="crispEdges">
+              <rect width="32" height="32" fill="#233048" />
+              <!-- Crimson Cloak shoulders -->
+              <rect x="6" y="23" width="20" height="9" fill="#9b2d23" />
+              <rect x="11" y="24" width="10" height="8" fill="#5c3e2b" />
+              <!-- Face -->
+              <rect x="9" y="11" width="14" height="12" fill="#f4c7a1" />
+              <!-- Eyes -->
+              <rect x="12" y="16" width="2" height="3" fill="#1e2433" />
+              <rect x="18" y="16" width="2" height="3" fill="#1e2433" />
+              <!-- Blonde Spiky Hair -->
+              <rect x="8" y="6" width="16" height="6" fill="#f2c14e" />
+              <rect x="7" y="10" width="3" height="7" fill="#e5b13a" />
+              <rect x="22" y="10" width="3" height="7" fill="#e5b13a" />
+              <rect x="10" y="3" width="4" height="4" fill="#f7cf66" />
+              <rect x="16" y="2" width="4" height="5" fill="#f2c14e" />
+              <rect x="20" y="4" width="3" height="3" fill="#f7cf66" />
+            </svg>
+          </div>
+          <div class="hero-info">
+            <div class="hero-top-line">
+              <span id="hero-level" class="hero-lv">Lv.1</span>
+              <span id="hero-location" class="hero-loc">現実の位置と連動した世界</span>
+            </div>
+            <div class="bars-pair">
+              <div class="bar-unit">
+                <div class="bar-label-row">
+                  <span>HP</span>
+                  <span id="hp-text">220 / 220</span>
+                </div>
+                <div class="bar-track compact">
+                  <div id="hp-bar" class="bar-fill hp" style="width: 100%"></div>
+                </div>
+              </div>
+              <div class="bar-unit">
+                <div class="bar-label-row">
+                  <span>MP</span>
+                  <span id="mp-text">100 / 100</span>
+                </div>
+                <div class="bar-track compact">
+                  <div id="mp-bar" class="bar-fill mp" style="width: 100%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="dock-row" aria-label="メインメニュー">
+          <button class="dock-btn active" type="button" data-dock="expedition">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2" />
+            </svg>
+            <span>遠征</span>
+          </button>
+          <button class="dock-btn" type="button" data-dock="equip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 3l4 3 4 1-2 6v8H6v-8L4 7l4-1 4-3z" />
+            </svg>
+            <span>装備</span>
+          </button>
+          <button class="dock-btn" type="button" data-dock="skills">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V5a2 2 0 0 1 2-2h14v18H6.5A2.5 2.5 0 0 1 4 19.5z" />
+            </svg>
+            <span>スキル</span>
+          </button>
+          <button class="dock-btn" type="button" data-dock="craft">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 10h16l-2 4H7l-3-4zm4 4v5h8v-5M3 20h18" />
+            </svg>
+            <span>製作</span>
+          </button>
+          <button class="dock-btn" type="button" data-dock="base">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 21V9l4-3 4 3 4-3 4 3v12H4zm6 0v-5h4v5" />
+            </svg>
+            <span>拠点</span>
+          </button>
+          <button class="dock-btn" type="button" data-dock="menu">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="3" y="3" width="5" height="5" rx="1" />
+              <rect x="9.5" y="3" width="5" height="5" rx="1" />
+              <rect x="16" y="3" width="5" height="5" rx="1" />
+              <rect x="3" y="9.5" width="5" height="5" rx="1" />
+              <rect x="9.5" y="9.5" width="5" height="5" rx="1" />
+              <rect x="16" y="9.5" width="5" height="5" rx="1" />
+              <rect x="3" y="16" width="5" height="5" rx="1" />
+              <rect x="9.5" y="16" width="5" height="5" rx="1" />
+              <rect x="16" y="16" width="5" height="5" rx="1" />
+            </svg>
+            <span>メニュー</span>
+          </button>
+        </nav>
+      </div>
+    </footer>
+  </main>
+
+  <script type="module" src="src/voxel-rpg/main.js"></script>
 </body>
 </html>
