@@ -102,6 +102,8 @@ export function renderMinimap(canvas, state, animPhase = 0) {
 
 export function renderHud(elements, state, activeDrawer) {
   const stats = getHeroStats(state);
+  const mapButton = document.getElementById('minimap-trigger');
+  if (mapButton) mapButton.disabled = Boolean(state.bridgeSurvey);
   const target = getTargetLandmark(state);
   const nextUndiscovered = getNextUndiscoveredLandmark(state);
   const remKm = getRemainingKmToNextLandmark(state);
@@ -159,6 +161,7 @@ export function renderHud(elements, state, activeDrawer) {
           (id === 'craft' && state.scene === 'town' && activeDrawer === 'craft') ||
           (id === 'base' && state.scene === 'town')));
     btn.classList.toggle('active', Boolean(isActive));
+    btn.disabled = Boolean(state.bridgeSurvey);
     if (id === 'craft') {
       btn.classList.toggle('craft-ready', anyCraftable);
     }
@@ -178,7 +181,7 @@ export function renderHud(elements, state, activeDrawer) {
         b.outcome === 'ongoing'
           ? `予兆: ${b.telegraph.label}`
           : b.outcome === 'victory'
-            ? '討伐完了！'
+            ? (b.bridgeDepth ? '番兵撃破・素材は帰還まで未確保' : '討伐完了！')
             : b.outcome;
     }
   }
@@ -197,9 +200,9 @@ function renderActionBar(container, state) {
         <button class="action-pill primary" data-action="return-after-battle">
           <span>🏰 拠点へ生還する</span>
         </button>
-        <button class="action-pill" data-action="rematch-guardian">
+        ${b.bridgeDepth ? '' : `<button class="action-pill" data-action="rematch-guardian">
           <span>⚔️ もう一度挑む</span>
-        </button>
+        </button>`}
       `;
       return;
     }
@@ -207,9 +210,11 @@ function renderActionBar(container, state) {
     container.innerHTML = `
       ${SKILLS.map((sk) => {
         const disabled = state.hero.mp < sk.mpCost ? 'disabled' : '';
-        const mpTag = sk.mpCost > 0 ? `<small>MP ${sk.mpCost}</small>` : `<small>+MP${sk.mpGain}</small>`;
+        const counter = b.bridgeDepth && sk.id === 'guard' && b.telegraph.id === 'heavy_smash';
+        const mpTag = counter ? '<small>岩砕きを受け流す</small>' :
+          (sk.mpCost > 0 ? `<small>MP ${sk.mpCost}</small>` : `<small>+MP${sk.mpGain}</small>`);
         return `
-          <button class="action-pill ${sk.id === 'dragon_slash' ? 'accent' : ''}" data-battle-skill="${sk.id}" ${disabled}>
+          <button class="action-pill ${counter ? 'primary' : sk.id === 'dragon_slash' ? 'accent' : ''}" data-battle-skill="${sk.id}" ${disabled}>
             <span>${sk.name}</span>
             ${mpTag}
           </button>
@@ -238,18 +243,45 @@ function renderActionBar(container, state) {
     return;
   }
 
+  const trip = state.bridgeSurvey;
+  if (trip?.phase === 'route') {
+    container.innerHTML = `
+      <button class="action-pill primary" data-action="bridge-quarry">
+        <span>採石場に寄る</span><small>鉄鉱石・薬草</small>
+      </button>
+      <button class="action-pill accent" data-action="bridge-ledge">
+        <span>高台から偵察</span><small>ルーン・先手</small>
+      </button>
+      <button class="action-pill" data-action="bridge-cancel"><span>戻る</span></button>
+    `;
+    return;
+  }
+  if (trip?.phase === 'decision') {
+    const canGoDeep = state.bridgeBest >= 2 && state.hero.equippedWeaponId !== 'rusty_shortsword';
+    container.innerHTML = `
+      <button class="action-pill" data-action="bridge-return"><span>街へ持ち帰る</span><small>素材を確保</small></button>
+      <button class="action-pill primary" data-action="bridge-fight"><span>橋下の番兵に挑む</span><small>敗北すると今回分を失う</small></button>
+      ${canGoDeep ? '<button class="action-pill accent" data-action="bridge-deep"><span>封印の奥へ</span><small>長剣で次の遠征</small></button>' : ''}
+    `;
+    return;
+  }
+
   // Overlook default contextual actions
   const target = getTargetLandmark(state);
   const nextUndiscovered = getNextUndiscoveredLandmark(state);
   const canFight = target.guardian && state.discoveredLandmarkIds.includes(target.id);
 
   container.innerHTML = `
+    <button class="action-pill primary" data-action="bridge-start">
+      <span>橋の下を探索</span>
+      <small>${state.bridgeBest === 0 ? 'ここから冒険を始める' : 'もう一度遠征へ'}</small>
+    </button>
     <button class="action-pill" data-action="gather">
       <span>🌿 素材採集</span>
       <small>鉄・ルーン</small>
     </button>
     <button class="action-pill" data-action="walk-sim">
-      <span>🚶 現実を歩く</span>
+      <span>歩行を試す</span>
       <small>${nextUndiscovered ? '+0.6km' : '探索済'}</small>
     </button>
     ${
@@ -258,10 +290,7 @@ function renderActionBar(container, state) {
             <span>⚔️ ${target.guardian.name}へ</span>
             <small>Lv.${target.guardian.level}</small>
           </button>`
-        : `<button class="action-pill accent" data-action="open-drawer" data-drawer="map">
-            <span>🗺️ 地図を開く</span>
-            <small>あと${getRemainingKmToNextLandmark(state).toFixed(1)}km</small>
-          </button>`
+        : ''
     }
   `;
 }

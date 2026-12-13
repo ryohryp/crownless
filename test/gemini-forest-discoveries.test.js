@@ -40,7 +40,7 @@ test('reading tracks extends only the hidden gate vibration, never touch range o
     'the earned cue cannot disclose a remote destination');
   tracked.add('hollow');
   assert.equal(D.cueNear(approach,tracked),null,'examined sites do not pulse again');
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.match(html,/const cue=window\.CrownlessForestDiscoveries\.cueNear\(ginji,state\.forestFinds\)/);
   assert.match(html,/state\.forestCuePulsed\.has\(cuePulseKey\)/);
   const pulseKeySource=html.match(/const cuePulseKey=([^;]+);/)?.[1];
@@ -126,7 +126,7 @@ test('earned gate scouting brings a shrine breeze sooner, without revealing or r
 });
 
 test('earned far gate cue is perceivable without haptics, once only, and reveals no route',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const hintStart=html.indexOf('  function updateForestExploreHint()');
   const start=html.indexOf('    const near=window.CrownlessForestDiscoveries.near(ginji,state.forestFinds);',hintStart);
   const end=html.indexOf("    if (near?.id!=='shrine')",start);
@@ -163,7 +163,7 @@ test('earned far gate cue is perceivable without haptics, once only, and reveals
 });
 
 test('scouted distant shrine breeze is visible without haptics, but never discovers the site',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const hintStart=html.indexOf('  function updateForestExploreHint()');
   const start=html.indexOf('    const near=window.CrownlessForestDiscoveries.near(ginji,state.forestFinds);',hintStart);
   const end=html.indexOf("    if (near?.id!=='shrine')",start);
@@ -198,7 +198,7 @@ test('scouted distant shrine breeze is visible without haptics, but never discov
 });
 
 test('earned shrine breeze remains a local, non-directional HUD clue after the popup',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const start=html.indexOf('    const label=guardian',html.indexOf('  function updateForestExploreHint()'));
   const end=html.indexOf(';\n    if(hint.textContent!==label)',start);
   assert(start>=0 && end>start,'evaluate the live phone HUD expression');
@@ -317,7 +317,7 @@ test('deep shrine search cannot grant unguarded loot before the initial wave is 
   assert.equal(R.pushDeeper(run),true,'the extra materials require another fight');
   assert.equal(R.returnAlive(run,140-reward.damage),false,
     'return is blocked until the guardian is defeated');
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.match(html,/risk\.disabled=ginji\.hp<riskCost\+1 \|\| rpg\.phase!=='return'/,
     'the phone action must be disabled during the initial wave');
   assert.match(html,/魔物を倒してから／奥に気配がある/,
@@ -349,7 +349,7 @@ test('shrine deep search exchanges 12 HP for two provisional fangs without bypas
 });
 
 test('shrine risk preview rounds fractional HP down instead of overstating survivability',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.match(html,/現在 HP '\+Math\.floor\(ginji\.hp\)/,
     'decision panel must not claim 13 HP when the player has only 12.5');
   assert.match(html,/残り'\+Math\.floor\(ginji\.hp-riskCost\)/,
@@ -394,7 +394,7 @@ test('tempered sword reduces optional shrine wounds but still requires a guarded
   }
   assert.equal(D.shrineRiskDamage(new Set(['traces']),false,true),9,
     'no sword cannot claim a sharpening bonus');
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.ok(html.includes('CrownlessForestDiscoveries.shrineRiskDamage(state.forestFinds,rpg.crafted,rpg.tempered)'),
     'the phone preview must use the exact same tempered rule as the reward');
   assert.match(html,/研ぎ直した剣で負傷 -2/,
@@ -424,7 +424,7 @@ test('reading tracks first makes the shrine deep search safer without making the
     assert.equal(D.uncover(shrine,new Set(),'return',base+1,140,crafted,'risk').damage,base,
       'skipping tracks is still a viable route');
   }
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.ok(html.includes('足跡が二手に分かれた。足場を見切った。どちらを追う？'),
     'the discovered tracks should acknowledge learned footing without spoiling the shrine choice');
   assert.ok(html.includes('CrownlessForestDiscoveries.shrineRiskDamage(state.forestFinds,rpg.crafted,rpg.tempered)'),
@@ -485,7 +485,7 @@ test('unforged explorers can choose costly one-fang salvage or healing, but not 
   const full=new Set(['traces']);
   assert.equal(D.uncover(gate,full,'return',140,140,false,'heal').reason,'full');
   assert.equal(full.has('hollow'),false,'a useless heal cannot consume the gate');
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.match(html,/if \(site\?\.id==='hollow' && state\.forestFinds\.has\('traces'\)\) \{/);
   assert.match(html,/salvage\.disabled=!rpg\.crafted \|\| ginji\.hp<salvageCost\+1/);
   assert.match(html,/cautious\.disabled=ginji\.hp<cautiousCost\+1/);
@@ -535,7 +535,7 @@ test('stone gate offers either two provisional fangs or up to 45 HP, never both'
   const visited=new Set(['traces']);
   assert.equal(D.uncover(spot,visited,'camp',80,140,true,'material').ok,false);
   assert.equal(visited.has('hollow'),false,'camp cannot consume an expedition find');
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.match(html,/id="forestGateChoice"/);
   assert.match(html,/id="forestGateMaterial"/);
   assert.match(html,/id="forestGateHeal"/);
@@ -577,7 +577,7 @@ test('cautious gate salvage trades one fang for a smaller nonlethal wound',()=>{
   }
   assert.equal(D.uncover(gate,new Set(['traces']),'return',4,140,false,'cautious').reason,'weak');
   assert.equal(D.uncover(gate,new Set(),'return',4,140,true,'cautious').reason,'trail');
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.match(html,/id="forestGateCautious"/);
   assert.match(html,/cautious\.disabled=ginji\.hp<cautiousCost\+1/);
   assert.match(html,/\['forestGateCautious','cautious'\]/);
@@ -699,7 +699,7 @@ test('direct touch coordinates hit the same clue sprite after scaling and camera
   assert.equal(D.spotAtTap({x:NaN,y:300},rect,canvas,550,flat),null);
 });
 test('scene registers direct touch and keeps cleared-wave right-hand gesture actions live',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.match(html,/CrownlessForestDiscoveries\.spotAtTap\(/);
   assert.match(html,/function tryTapForestSite\(clientX,clientY,allowNearby\)/);
   assert.match(html,/tryTapForestSite\(e\.clientX,e\.clientY,false\)/);
@@ -712,7 +712,7 @@ test('scene registers direct touch and keeps cleared-wave right-hand gesture act
 });
 
 test('undiscovered forest hints convey sensory cues without naming every hidden location',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const start=html.indexOf('function updateForestExploreHint() {');
   const end=html.indexOf('function showRpgPanel() {',start);
   assert(start>=0 && end>start,'the live forest hint must be present');
@@ -741,7 +741,7 @@ test('undiscovered forest hints convey sensory cues without naming every hidden 
 });
 
 test('nearby shrine stays readable on phone while preserving the one-time choice',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const start=html.indexOf('    const label=guardian' + String.fromCharCode(10));
   const end=html.indexOf('    if(hint.textContent!==label)',start);
   assert(start>=0 && end>start,'execute the actual forest HUD expression');
@@ -760,7 +760,7 @@ test('nearby shrine stays readable on phone while preserving the one-time choice
 });
 
 test('touching the locked gate before reading tracks preserves the mystery and spends nothing',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const start=html.indexOf('  function tryExploreForest(f,shrineChoice=');
   const end=html.indexOf('  // Read-only gameplay probe',start);
   assert(start>=0 && end>start,'exercise the actual forest reward handler');
@@ -788,7 +788,7 @@ test('touching the locked gate before reading tracks preserves the mystery and s
 });
 
 test('guardian fight overrides stale clue hints with live HP and unsecured loot',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const start=html.indexOf('function updateForestExploreHint() {');
   const end=html.indexOf('function showRpgPanel() {',start);
   assert(start>=0 && end>start);
@@ -808,7 +808,7 @@ test('guardian fight overrides stale clue hints with live HP and unsecured loot'
 });
 
 test('unscouted successful guardian counter explains the missed fang and invites scouting next run',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const helper=html.match(/function forestGuardianHint\([^)]*\) \{[\s\S]*?\n  \}/)?.[0];
   assert.ok(helper,'live guardian HUD helper exists');
   const hint=Function('window','return ('+helper+');')({
@@ -839,7 +839,7 @@ test('unscouted successful guardian counter explains the missed fang and invites
 });
 
 test('forest discoveries are in-scene actions, no navigation route/save/GPS coupling',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.match(html,/src\/gemini-forest-discoveries\.js/);
   assert.match(html,/id="forestExploreHint"/);
   assert.match(html,/id="rpgOpenResults"/);
@@ -855,7 +855,7 @@ test('forest discoveries are in-scene actions, no navigation route/save/GPS coup
 });
 
 test('action forest requires direct clue taps, not incidental combat pickup',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.match(html,/if \(action==='punch' && tryTapForestSite\(event\.clientX,event\.clientY,false\)\) return;/);
   assert.match(html,/if \(!site && !allowNearby\) return false;/);
   assert.match(html,/if \(site\) return tryExploreForest\(ginji\);/);
@@ -866,7 +866,7 @@ test('action forest requires direct clue taps, not incidental combat pickup',()=
 });
 
 test('a deliberate shrine tap opens touch-sized material and healing actions',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.match(html,/id="forestShrineChoice"[^>]*class="hidden/);
   assert.match(html,/id="forestShrineMaterial"[^>]*min-h-11/);
   assert.match(html,/id="forestShrineHeal"[^>]*min-h-11/);
@@ -885,7 +885,7 @@ test('a deliberate shrine tap opens touch-sized material and healing actions',()
 });
 
 test('unavailable deep shrine search still previews its cost, reward and guardian',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const expression=html.match(/risk\.textContent=([\s\S]*?);\s*\/\/ Tracks reveal a better herb patch/)?.[1];
   assert.ok(expression,'the actual risk button label expression must exist');
   assert.doesNotMatch(expression,/番人|苔祠/,
@@ -909,7 +909,7 @@ test('unavailable deep shrine search still previews its cost, reward and guardia
 });
 
 test('shrine decision is a full-stage modal and suspends live combat until resolved',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.match(html,/id="forestShrineChoice"[^>]*class="hidden absolute inset-0/,
     'the decision backdrop must intercept stray gameplay touches');
   assert.match(html,/id="forestShrineChoice"[^>]*role="dialog" aria-modal="true"/);
@@ -919,7 +919,7 @@ test('shrine decision is a full-stage modal and suspends live combat until resol
 });
 
 test('first-paint forest hint keeps undiscovered locations secret before scripts run',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const hint=html.match(/<div id="forestExploreHint"[^>]*>\s*([^<]*)<\/div>/);
   assert.ok(hint,'a first-paint hint is visible before JavaScript updates it');
   assert.match(hint[1],/森の音や足元の違和感を探そう/);
@@ -932,7 +932,7 @@ test('first-paint forest hint keeps undiscovered locations secret before scripts
 test('both forest art modes show sensory cues until a landmark is actually found',()=>{
   assert.deepEqual(D.spots.map(spot=>spot.clue),['湿った土の筋','苔の冷気','茨の軋み']);
   assert(D.spots.every(spot=>spot.clue!==spot.label));
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const pixel=fs.readFileSync('src/pixel-forest.js','utf8');
   assert.match(html,/ctx\.fillText\(found\?spot\.label:spot\.clue,0,-69\)/,
     'classic view must not print a place name before investigation');
@@ -943,7 +943,7 @@ test('both forest art modes show sensory cues until a landmark is actually found
 });
 
 test('post-victory deep search wakes one optional guardian before risky loot can be banked',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.match(html,/rpg\.phase==='return'\?'／奥に気配・追加戦闘あり・撃退まで帰還不可'/,
     'the risky option must warn before the player commits');
   assert.match(html,/choice==='risk' && wasClear &&[\s\S]*?rpgRules\.pushDeeper\(rpg\)/,
@@ -977,7 +977,7 @@ test('reading tracks gives reaction distance against the optional shrine guardia
   const found=new Set(['traces']);
   assert.equal(D.guardianApproachDistance(found),170);
   assert.equal(found.has('shrine'),false,'scouting must not consume or reveal the shrine');
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.match(html,/ginji\.x \+ window\.CrownlessForestDiscoveries\.guardianApproachDistance\(state\.forestFinds\)/);
   assert.match(html,/足跡を読んで負傷 -3・接近する物音を早く察知/);
   assert.match(html,/spawnEnemyWave\(state\.waveCount,1,true\)/,'scouting must not bypass the guardian');
@@ -998,7 +998,7 @@ test('reading tracks grants a short first-strike warning without changing normal
   assert.equal(Recovery.readyToStrike(surprised,now),true,'skipping tracks gives no warning');
   const ordinary={team:1,isBoss:false,nextStrikeAt:0};
   assert.equal(Recovery.readyToStrike(ordinary,now),true,'ordinary enemies retain their opening');
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.match(html,/if \(shrineGuardian\) enemy\.scoutOpeningSeconds=\s*window\.CrownlessForestDiscoveries\.guardianOpeningSeconds\(state\.forestFinds\)/,
     'scouting eligibility must be captured before the guardian fight');
   assert.match(html,/const scoutDistance=ginji && ginji\.state!=='DEAD'[\s\S]*?Math\.hypot\(ginji\.x-enemy\.x,ginji\.z-enemy\.z\)/,
@@ -1052,7 +1052,7 @@ test('careful thorn-first salvage earns a longer warning while forceful salvage 
     'the longer warning still expires, without repeatable rewards');
   assert.deepEqual([...gateFirst],['traces','hollow','hollow-scout'],
     'calculating the advantage cannot auto-discover the shrine');
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.ok(html.includes('観察か慎重な回収なら先手の猶予 +0.6秒（強引な回収・薬草なら効果なし）。'),
     'the choice preview must disclose the tactical cost of forceful salvage');
   assert.ok(html.includes("state.forestFinds.has('hollow-scout')") &&
@@ -1067,7 +1067,7 @@ test('careful thorn-first salvage earns a longer warning while forceful salvage 
 });
 
 test('companion supports rather than solo-bursts the optional guardian before the player arrives',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const ai=html.slice(html.indexOf('function sampleCompanionAI('),html.indexOf('function sampleEnemyAI('));
   assert.match(ai,/const assistPace=bestTarget\.name==='苔祠の番人'\?0\.18:1/,
     'only the optional guardian gets slower ally attacks; normal enemies stay unchanged');
@@ -1101,7 +1101,7 @@ test('scouted guardian warning starts on close approach exactly once, not at spa
 });
 
 test('grappling the guardian cannot waste the earned first-strike window',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.match(html,/guardianReadyForOpening\(ginji,enemy\)/,
     'the live enemy AI must use the shared actionable scouting rule');
   const inLane=state=>D.guardianReadyForOpening(
@@ -1120,7 +1120,7 @@ test('grappling the guardian cannot waste the earned first-strike window',()=>{
 });
 
 test('earned guardian opening warning is visible, expires, and never leaks to unscouted runs',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const source=html.match(/function forestGuardianHint\([^)]*\) \{[\s\S]*?\n  \}/)?.[0];
   assert.ok(source,'guardian warning must be wired into the actual forest scene');
   // Evaluate the live browser function with its actual discovery helpers, not
@@ -1156,7 +1156,7 @@ test('earned guardian opening warning is visible, expires, and never leaks to un
 });
 
 test('scouted guardian warning does not promise an immediate strike while the explorer is incapacitated',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const source=html.match(/function forestGuardianHint\([^)]*\) \{[\s\S]*?\n  \}/)?.[0];
   assert.ok(source,'test the live guardian HUD formatter');
   const hint=Function('window','return ('+source+')')({
@@ -1191,7 +1191,7 @@ test('reading tracks rewards one landed early guardian hit, never a miss or late
   assert.equal(D.guardianScoutStrikeBonus({name:'苔祠の番人',scoutOpeningSeconds:0},100.1),0,
     'an unscouted guardian grants no bonus');
   assert.equal(D.guardianScoutStrikeBonus(guardian,NaN),0,'invalid time grants no bonus');
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const hit=html.slice(html.indexOf('function performAttackHitbox('),html.indexOf('function inflictDamage('));
   assert.match(hit,/attacker===ginji[\s\S]*?guardianScoutStrikeBonus\(target,hitNowSec\)/,
     'only the player can claim the scouting bonus using the hit timestamp');
@@ -1224,7 +1224,7 @@ test('companion defends before scouting activates, then yields the earned strike
   assert.equal(D.companionYieldsGuardianOpening({...guardian,name:'森のゴブリン'},100.5),false,
     'ordinary enemies retain normal companion support');
   assert.equal(D.companionYieldsGuardianOpening(guardian,NaN),false);
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const ai=html.slice(html.indexOf('function sampleCompanionAI('),html.indexOf('function sampleEnemyAI('));
   assert.match(ai,/companionYieldsGuardianOpening\(\s*scoutedGuardian,guardianNow\)/,
     'the real companion AI must honor the earned opening');
@@ -1235,7 +1235,7 @@ test('companion defends before scouting activates, then yields the earned strike
 });
 
 test('shrine guardian cannot be repeatedly grabbed while recovering from a throw',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const helper=html.match(/function canGrabEnemy\(f, other\) \{[\s\S]*?\n  \}/);
   assert.ok(helper,'the combat and button hint must share one grabbability rule');
   const canGrab=require('node:vm').runInNewContext('('+helper[0]+')');
@@ -1257,7 +1257,7 @@ test('shrine guardian cannot be repeatedly grabbed while recovering from a throw
 });
 
 test('swordless thorn gate puts the playable cautious option before the sword-locked haul',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const start=html.indexOf('<div id="forestGateChoice"');
   const end=html.indexOf('<button id="rpgOpenResults"',start);
   assert(start>=0 && end>start,'the actual phone gate sheet must exist');
@@ -1273,7 +1273,7 @@ test('swordless thorn gate puts the playable cautious option before the sword-lo
 });
 
 test('victory return panel hints at remaining discoveries without spoiling them or altering the safe return',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const helper=html.match(/function forestReturnTeaser\(found,crafted=false\) \{[\s\S]*?\n  \}/);
   assert.ok(helper,'the result screen needs a discovery-aware but non-spoiling hint');
   const teaser=require('node:vm').runInNewContext('('+helper[0]+')');
@@ -1336,7 +1336,7 @@ test('victory return panel hints at remaining discoveries without spoiling them 
 });
 
 test('camp remembers both earned fork leads in either inspection order without promising a hidden route',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const helper=html.match(/function forestRevisitAction\(found\) \{[\s\S]*?\n  \}/);
   assert.ok(helper,'the camp action must derive from current expedition findings');
   const revisit=require('node:vm').runInNewContext('('+helper[0]+')');
@@ -1366,7 +1366,7 @@ test('camp remembers both earned fork leads in either inspection order without p
 
 
 test('scouted guardian opening waits until the player can act, not while stunned or down',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.match(html,/guardianReadyForOpening\(ginji,enemy\)/,
     'guardian approach must use the shared player action/depth condition');
   const canRespond=(ginji,enemy)=>D.guardianReadyForOpening(ginji,enemy);
@@ -1403,7 +1403,7 @@ test('scouted guardian opening waits for a reachable attack-depth lane',()=>{
   assert.equal(D.armGuardianOpening(enemy,30,101,true),false,
     're-entering the lane cannot refresh the one-shot advantage');
   assert.equal(enemy.scoutOpeningEndsAt,102.3);
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.match(html,/const scoutInStrikeLane=window\.CrownlessForestDiscoveries\.guardianReadyForOpening\(ginji,enemy\);/,
     'the real combat scene must use the tested depth limit and action readiness rule');
   assert.match(html,/armGuardianOpening\(enemy,scoutDistance,nowSec,scoutInStrikeLane\)/,
@@ -1433,7 +1433,7 @@ test('ally knockdown cannot spend the earned guardian strike window',()=>{
   assert.equal(D.pauseGuardianOpening(guardian,0.05,102),false,
     'a claimed bonus must not keep extending the timer');
   assert.equal(D.guardianScoutStrikeBonus(guardian,102),0);
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.match(html,/pauseGuardianOpening\(f,dt,nowSec\)/,
     'the live frame loop must apply knockdown suspension before enemy update');
   assert.match(html,/guardian\.state==='DOWN'\s*\? '👁 番人転倒中｜先手の機会を温存｜'/,
@@ -1468,13 +1468,13 @@ test('guardian knockdown cannot waste the earned dodge counter or duplicate a fa
   assert.equal(D.pauseGuardianCounter(fresh,{...hero,state:'HURT'},0.05,102),false);
   assert.equal(D.pauseGuardianCounter(fresh,{...hero,x:500},0.05,102),false);
   assert.equal(D.pauseGuardianCounter({...fresh,guardianCounterUntil:101},hero,0.05,102),false);
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.ok(html.includes('pauseGuardianCounter(f,ginji,dt,nowSec)'));
   assert.ok(html.includes("guardian.state==='DOWN' ? '🍃 番人転倒中｜反撃の機会を温存｜'"));
 });
 
 test('post-combat discovery pulse is once per unexamined clue and never navigation',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.match(html,/forestCuePulsed: new Set\(\)/,
     'the cue history is per expedition, not part of the persisted save');
   assert.match(html,/state\.forestCuePulsed\.clear\(\)/,
@@ -1528,7 +1528,7 @@ test('tempered smith sword makes forceful gate salvage safer without granting ex
   assert.equal(D.uncover(gate,weak,'return',5,140,true,'material',true).damage,4);
   assert.equal(D.uncover(gate,new Set(['traces']),'return',20,140,false,'material',true).reason,'thorns',
     'tempering never unlocks salvage without the forged sword');
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   assert.match(html,/gateSalvageDamage\('material',rpg\.tempered\)/,
     'phone preview must derive the actual equipment-dependent wound');
   assert.match(html,/gateSalvageDamage\('cautious',rpg\.tempered,rpg\.crafted,state\.forestFinds\.has\('shrine'\)\)/,
@@ -1545,7 +1545,7 @@ test('tempered smith sword makes forceful gate salvage safer without granting ex
 
 
 test('a landed guardian strike acknowledges the gate-first detour, not merely the warning',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const expression=html.match(/const scoutHitMessage=([\s\S]*?);\s*spawnPopup\(scoutHitMessage\+scoutBonus/);
   assert.ok(expression,'the actual landed-hit popup must use the earned scouting variant');
   const message=Function('target','return ('+expression[1]+');');
@@ -1567,7 +1567,7 @@ test('a landed guardian strike acknowledges the gate-first detour, not merely th
 });
 
 test('gate-first first strike keeps its earned meaning in the live guardian HUD',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const start=html.indexOf('  function forestGuardianHint(');
   const end=html.indexOf('\n  function updateForestExploreHint()',start);
   assert(start>=0 && end>start,'extract the real guardian HUD formatter');

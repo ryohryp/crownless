@@ -6,7 +6,7 @@ const vm=require('node:vm');
 const D=require('../src/gemini-forest-discoveries.js');
 
 test('swordless gate previews the achievable first craft, never an inaccessible +2 route',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const start=html.indexOf('  function forestGateTemperHint(run,rules) {');
   const end=html.indexOf('  function forestShrineCraftHint(run,rules) {',start);
   assert(start>=0 && end>start,'evaluate the live gate craft-hint functions');
@@ -48,7 +48,7 @@ test('the first-craft hint describes a real swordless injury-versus-herbs choice
 });
 
 test('stone-gate choice previews the earned later opening without spoiling an unvisited site',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const start=html.indexOf("document.getElementById('forestGateStakes').textContent=");
   const end=html.indexOf(';',start);
   assert(start>=0 && end>start,'evaluate the live gate decision sheet');
@@ -114,7 +114,7 @@ test('stone-gate choice previews the earned later opening without spoiling an un
 });
 
 test('phone gate choice itself shows the earned scouting payoff only when usable',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const start=html.indexOf('      const cautiousVerb=');
   const end=html.indexOf('      const missing=',start);
   assert(start>=0 && end>start,'evaluate the actual gate button formatter');
@@ -147,7 +147,7 @@ test('phone gate choice itself shows the earned scouting payoff only when usable
 });
 
 test('earned gate scouting stays visible after the choice without naming an unvisited threat',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const start=html.indexOf('    const label=guardian\n');
   const end=html.indexOf('    if(hint.textContent!==label)',start);
   assert(start>=0 && end>start,'evaluate the actual persistent forest exploration hint');
@@ -172,7 +172,7 @@ test('earned gate scouting stays visible after the choice without naming an unvi
 });
 
 test('safe-return action names the next earned smithing payoff without banking provisional fangs',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const start=html.indexOf('    if (result) {\n      // The return decision becomes meaningful');
   const end=html.indexOf('    const pushDeeper=',start);
   assert(start>=0 && end>start,'evaluate the actual thumb-reachable return-button label');

@@ -5,9 +5,11 @@ into assets/models/.
 
 Usage:
   blender --background --python tools/blender/build_voxel_assets.py
+  blender --background --python tools/blender/build_voxel_assets.py -- --hero-only
 """
 
 import os
+import sys
 import random
 import math
 import bpy
@@ -223,69 +225,154 @@ def export_glb(obj, filename):
 
 
 def build_hero():
-    # High-density 0.085m voxel hero: ~12x10x26 voxels -> ~2.2m tall, centered at feet (0,0,0), facing -Y (glTF +Z)
-    g = VoxelGrid(voxel_size=0.085, seed=11)
-    # Boots & legs
-    for sx in (-1, 1):
-        bx0 = -4 if sx < 0 else 1
-        bx1 = -1 if sx < 0 else 4
-        g.box(bx0, -2, 0, bx1, 1, 2, 0x261810, jitter=0.015)  # boot foot
-        g.box(bx0, -1, 3, bx1, 1, 6, 0x3b271c, jitter=0.02)   # greave/trouser
-        g.box(bx0, -2, 3, bx1, -2, 3, 0x5d412d)               # boot cuff
+    """The wayfarer. Double resolution, same height, sole origin and +Z glTF gaze.
 
-    # Leather tunic + belt + gold buckle
-    g.box(-4, -2, 7, 4, 2, 14, 0x5c3e2b, jitter=0.02)
-    g.box(-3, -2, 9, 3, -2, 13, 0x76543d, jitter=0.015)       # front jerkin panel
-    g.box(-5, -2, 7, 5, 2, 8, 0x2a1c13)                       # belt
-    g.box(-1, -3, 7, 1, -2, 8, 0xe8b848)                      # gold buckle
+    The viewport mostly shows the back. Keep the pale split-wing mark, the
+    asymmetric hem and the cowlick readable when the model is only 80 px high.
+    """
+    size = 0.0425
+    g = VoxelGrid(voxel_size=size, seed=11)
 
-    # Arms + gauntlets (resting at sides so 3D weapon mounts on right hand)
-    g.box(-6, -1, 8, -5, 1, 14, 0x6e4a34, jitter=0.015)
-    g.box(-6, -1, 6, -5, 1, 7, 0xf4c7a1)
-    g.box(5, -1, 8, 6, 1, 14, 0x6e4a34, jitter=0.015)
-    g.box(5, -1, 6, 6, 1, 7, 0xf4c7a1)
+    def oval(x, y, z, rx, ry, color, power=2.45):
+        # Build stepped contours, rather than subdividing the old cuboids.
+        for i in range(math.ceil(x - rx), math.floor(x + rx) + 1):
+            for j in range(math.ceil(y - ry), math.floor(y + ry) + 1):
+                if abs((i - x) / rx)**power + abs((j - y) / ry)**power <= 1:
+                    g.set(i, j, z, color)
 
-    # Crimson shoulder mantle & flowing pleated cloak (+Y side) with crisp pixel V-crest
-    g.box(-6, 0, 13, 6, 3, 15, 0x8d271e, jitter=0.015)
-    g.box(-5, 2, 3, 5, 3, 13, 0xa83226, jitter=0.02)
-    g.box(-5, 3, 2, -4, 3, 12, 0x83231a)
-    g.box(4, 3, 2, 5, 3, 12, 0x83231a)
-    # White V-crest on back of cape (y=4 layer embossed 1 voxel)
-    crest = [
-        (-2, 11), (-2, 10), (-2, 9), (2, 11), (2, 10), (2, 9),
-        (-1, 8), (-1, 7), (1, 8), (1, 7),
-        (0, 6), (0, 5),
-    ]
-    for cx, cz in crest:
-        g.set(cx, 4, cz, 0xf6ebd2)
+    # Short boots with leather cuffs, brass tabs and a staggered stance.
+    for side in (-1, 1):
+        x, y = 5 * side, side
+        for z in range(16):
+            if z < 4:
+                oval(x, y - 2, z, 3.6, 5.2 - max(0, z - 2),
+                     (0x241b23, 0x49302b, 0x663e30, 0x835336)[z], 3)
+            elif z <= 8:
+                r = 3.55 if z >= 7 else 2.9
+                oval(x, y, z, r, r, 0x79472c if z >= 7 else 0x42292b)
+            else:
+                oval(x - side * (z >= 13), y, z, 3.3, 3.2,
+                     0x222333 if z <= 11 else 0x343548)
+        g.box(x + 3 * side, y - 1, 7, x + 3 * side, y, 8, 0xd4974d)
+    # Blue-black doublet; fingers meet the existing (0.54, 0.72, 0.16) socket.
+    for z in range(12, 32):
+        radius = 8 - min(2, abs(z - 14)) if z <= 18 else min(8, 6 + (z-18)//4)
+        oval(0, 0, z, radius, 4.5, 0x24334a if z > 12 else 0xbb793a)
+        if 20 <= z <= 28:
+            x = z - 24
+            g.box(x - 1, -5, z, x, -5, z, 0x77442e)
+    for z in range(16, 19):
+        oval(0, 0, z, 7.6, 5.6, 0x472b27, 3)
+    g.box(-2, -6, 16, 2, -6, 18, 0xe6ad54)
+    g.box(-1, -6, 17, 1, -6, 17, 0x613d30)
+    g.box(-8, -4, 14, -5, 0, 18, 0x935239)
+    g.box(-8, -5, 17, -5, -5, 18, 0xbf8047)
+    g.set(-6, -5, 16, 0xffce77)
+    for s in (-1, 1):
+        for z in range(15, 30):
+            reach = max(0, (26-z)//3)
+            x = s * (9 + reach)
+            y = -reach if s > 0 else 1
+            if z >= 23:
+                oval(x, y, z, 3.3, 3.6, 0xd9c8b0 if z > 23 else 0x928279)
+            elif z >= 18:
+                oval(x, y, z, 2.85, 3.25, 0xd79546 if z in (18, 22) else 0x623828)
+            else:
+                oval(x, y, z, 2.3, 2.65, 0x42282a if z < 17 else 0x884b30)
+    # Wind pushes the lower half to one side. The cream crest is woven into
+    # the same surface as the folds, not a decal floating over the back.
+    crest = (
+        '#.........#',
+        '##...#...##',
+        '###.###.###',
+        '.##..#..##.',
+        '..##...##..',
+        '...##.##...',
+        '....###....',
+        '.....#.....',
+    )
+    for z in range(5, 31):
+        fall = (30-z)/25
+        drift = round(5 * fall**2)
+        width = round(8 + 3 * fall)
+        for u in range(-width, width + 1):
+            hem = 7 - round(1.8*u/width) + (abs(u) == width) + (u in (-6, 4))
+            if z < hem:
+                continue
+            fold = math.cos(3*math.pi*u/width + 0.55)
+            y = round(5.6 + 5.8*fall**1.65 + fold*(0.33+fall*0.7) - 1.5*(u/width)**2)
+            col = 0xac2833 if fold > 0.22 else 0x942032 if fold > -0.65 else 0x72172e
+            if abs(u) == width or z == hem:
+                col = 0x651832
+            if z == hem + 1:
+                col = 0xcb5742
+            row = 23-z
+            if 0 <= row < len(crest) and abs(u) <= 5 and crest[row][5+u] == '#':
+                col = 0xffdf99
+            g.box(u+drift, y-2, z, u+drift, y, z, col)
+    # Rolled hood with darker under-fold and a sun pin.
+    for z, r, col in [(26, 9, 0x67192e), (27, 11, 0x9c2031),
+                      (28, 11, 0xc13c34), (29, 11, 0x912132),
+                      (30, 9, 0xa62935), (31, 8, 0x711528)]:
+        oval(0, 1, z, r, 6.4, col)
+        oval(0, 5, z-abs(z-29)//2, r*0.73, 3.7, col)
+    g.box(-6, -5, 27, -4, -5, 29, 0xecac4b)
+    g.set(-5, -6, 28, 0xffed9e)
 
-    # Head + eyes (-Y face)
-    g.box(-4, -3, 15, 4, 2, 22, 0xf4c7a1)
-    g.set(-2, -3, 18, 0x1e2230)
-    g.set(-2, -3, 19, 0x1e2230)
-    g.set(2, -3, 18, 0x1e2230)
-    g.set(2, -3, 19, 0x1e2230)
+    # Rounded jaw, ears, compact dark eyes with amber accents.
+    for i, radius in enumerate([5, 7, 8, 8.5, 9, 9, 9, 9, 9, 9, 8, 7, 6]):
+        oval(0, -1, 31+i, radius, min(7.5, radius), 0xffbb85 if i > 0 else 0xe99468)
+    for s in (-1, 1):
+        for z in range(34, 38):
+            oval(9*s, -1, z, 1.6, 1.5, 0xe78d5c)
+        for z in range(35, 39):
+            for x in (3*s, 4*s):
+                y = min(j for i, j, k in g.cells if k == z and x == i)
+                g.set(x, y, z, 0x342336 if z > 35 else 0x85412b)
+        g.set(5*s, -7, 34, 0xf29468)
+    # Layered hair. The crown, side locks and nape use bands of warm ochre
+    # rather than per-cell noise, to stay legible at gameplay distance.
+    for z, rx, ry in [(39, 10, 8), (40, 11, 9), (41, 11, 9), (42, 11, 9),
+                      (43, 11, 9), (44, 11, 9), (45, 10, 8), (46, 10, 8),
+                      (47, 9, 7), (48, 8, 6), (49, 6, 5), (50, 4, 3)]:
+        oval(0, 0, z, rx, ry, 0xf6b44d if z < 47 else 0xffd676)
+    for z in range(31, 42):
+        oval(0, 4, z, min(9, 5 + z-31), 4.8, 0xbd642e if z < 34 else 0xe39137)
 
-    # Dense sculpted spiky blonde hair
-    g.box(-5, -3, 21, 5, 3, 23, 0xf2c14e, jitter=0.025)
-    g.box(-5, 1, 16, 5, 3, 22, 0xdfa732, jitter=0.025)
-    g.box(-5, -2, 18, -5, 1, 21, 0xe5b13a, jitter=0.02)
-    g.box(5, -2, 18, 5, 1, 21, 0xe5b13a, jitter=0.02)
-    # Bangs & layered crown spikes
-    spikes = [
-        (-4, -3, 20, -3, -3, 21, 0xf7cf66),
-        (-1, -4, 20, 0, -3, 22, 0xf2c14e),
-        (2, -4, 19, 3, -3, 21, 0xf7cf66),
-        (-3, -1, 24, -2, 1, 25, 0xf8d774),
-        (0, -1, 24, 1, 1, 26, 0xf2c14e),
-        (2, 0, 24, 4, 2, 25, 0xf8d774),
-        (-2, 2, 23, 0, 3, 25, 0xdfa732),
-        (1, 2, 23, 3, 4, 24, 0xe5b13a),
-    ]
-    for x0, y0, z0, x1, y1, z1, col in spikes:
-        g.box(x0, y0, z0, x1, y1, z1, col, jitter=0.02)
-
-    return g, (0.0, 0.04, 0.0)
+    def lock(start, end, r, tone):
+        x, y, z = start
+        dx, dy, dz = (a-b for a, b in zip(end, start))
+        steps = max(abs(dx), abs(dy), abs(dz))
+        for k in range(steps+1):
+            t = k / steps
+            w = max(0.65, r*(1-t**2))
+            px, py, pz = round(x+dx*t), round(y+dy*t), round(z+dz*t)
+            if k:
+                # A sloping hair tip must not be a floating diagonal pixel.
+                g.set(last_x, last_y, pz, tone)
+                g.set(px, last_y, pz, tone)
+            oval(px, py, pz, w, w, tone)
+            last_x, last_y = px, py
+    for s in (-1, 1):
+        lock((8*s, 1, 45), (11*s, 2, 34), 3, 0xde8830)
+        lock((8*s, -3, 44), (8*s, -5, 35 if s < 0 else 37), 2.8, 0xf6b449)
+        lock((8*s, 1, 47), (13*s, -1, 42), 2.3, 0xffce60)
+        lock((7*s, 3, 46), (12*s, 6, 39), 2.8, 0xe99a37)
+        lock((8*s, 4, 43), (9*s, 6, 33), 2.3, 0xf4aa48)
+    for i, tip in enumerate([35, 32, 34, 31, 33, 32, 36]):
+        x = (i-3)*3
+        lock((round(x*.74), 6, 46+i%3), (x, 8 if abs(x)<8 else 6, tip),
+             2.6, (0xe89638, 0xf7b84b, 0xe9a13f, 0xf8b545)[i%4])
+        lock((round(x*.64), 5, 48), (x-1, 10 if abs(x)<7 else 7, tip+6),
+             2.2, (0xffcc63, 0xf4ac46, 0xffda7c)[i%3])
+    for i, tip in enumerate([38, 40, 37, 39, 40]):
+        x = (i-2)*4
+        lock((x+1, -6, 46), (x-1, -9 if abs(x)<8 else -6, tip), 2.6,
+             (0xf8bc49, 0xffd369, 0xffc051)[i%3])
+    lock((0, 0, 48), (-5, 0, 53), 2.7, 0xffdc7d)
+    lock((-1, -2, 48), (-7, -5, 49), 2.1, 0xffcc56)
+    lock((2, 0, 48), (7, 2, 51), 2.5, 0xffcf60)
+    return g, (-size / 2, -size / 2, 0.0)
 
 
 def build_weapon(tier):
@@ -471,6 +558,9 @@ def main():
         ("castle.glb", "Castle", build_castle),
         ("stone_bridge.glb", "StoneBridge", build_stone_bridge),
     ]
+
+    if '--' in sys.argv and '--hero-only' in sys.argv[sys.argv.index('--') + 1:]:
+        builders = [entry for entry in builders if entry[0] == 'hero.glb']
 
     for filename, obj_name, fn in builders:
         grid, offset = fn()

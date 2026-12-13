@@ -43,7 +43,7 @@ test('shrine-first scent has strict 100-unit cue and 54-unit inspection boundari
 });
 
 test('actual phone HUD and popup announce the earned scent once without spoiling tracks',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const fn=html.indexOf('  function updateForestExploreHint()');
   const start=html.indexOf('    const near=window.CrownlessForestDiscoveries.near(ginji,state.forestFinds);',fn);
   const end=html.indexOf("    if (near?.id!=='shrine')",start);
@@ -117,7 +117,7 @@ test('actual phone HUD and popup announce the earned scent once without spoiling
 
 
 test('strong scent remains a one-time discovery cue after retreating and returning',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
   const fn=html.indexOf('  function updateForestExploreHint()');
   const start=html.indexOf('    const near=window.CrownlessForestDiscoveries.near(ginji,state.forestFinds);',fn);
   const end=html.indexOf("    if (near?.id!=='shrine')",start);

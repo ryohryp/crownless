@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const D = require('../src/gemini-forest-discoveries.js');
 
 test('earned gate scouting is acknowledged after shrine deep search only when it saves HP', () => {
-  const html = fs.readFileSync('gemini-feel-lab.html', 'utf8');
+  const html = fs.readFileSync('gemini-feel-lab.html', 'utf8').replace(/\r\n/g, '\n');
   const start = html.indexOf("      spawnPopup(discovery.spot.id==='shrine' && discovery.damage?");
   const suffix = ",f.x,f.z,f.y+48,'#fde68a');";
   const end = html.indexOf(suffix, start);
@@ -54,7 +54,7 @@ test('earned gate scouting is acknowledged after shrine deep search only when it
 
 
 test('the actual landed scouting strike popup distinguishes earned gate-first +12 from tracks-only +12', () => {
-  const html = fs.readFileSync('gemini-feel-lab.html', 'utf8');
+  const html = fs.readFileSync('gemini-feel-lab.html', 'utf8').replace(/\r\n/g, '\n');
   const start = html.indexOf('        if (scoutBonus) {\\n'.replace('\\n', '\n'));
   const end = html.indexOf('        spawnSpark(', start);
   assert(start >= 0 && end > start, 'inspect the live landed-hit feedback, not a copied message');
@@ -79,7 +79,7 @@ test('the actual landed scouting strike popup distinguishes earned gate-first +1
 });
 
 test('earned cold-air clue strengthens on approach without naming or revealing the shrine', () => {
-  const html = fs.readFileSync('gemini-feel-lab.html', 'utf8');
+  const html = fs.readFileSync('gemini-feel-lab.html', 'utf8').replace(/\r\n/g, '\n');
   const start = html.indexOf(": rpg.phase==='return' && cue?.id==='shrine' && !near");
   const end = html.indexOf(": state.forestFinds.has('traces')", start);
   assert(start >= 0 && end > start, 'test the live exploration HUD branch');
@@ -120,7 +120,7 @@ test('earned cold-air clue strengthens on approach without naming or revealing t
 });
 
 test('earned distant thorn creak stays readable until the player reaches the gate', () => {
-  const html = fs.readFileSync('gemini-feel-lab.html', 'utf8');
+  const html = fs.readFileSync('gemini-feel-lab.html', 'utf8').replace(/\r\n/g, '\n');
   const start = html.indexOf('    const label=guardian' + String.fromCharCode(10));
   const end = html.indexOf('    if(hint.textContent!==label)', start);
   assert(start >= 0 && end > start, 'exercise the actual live HUD expression');
@@ -167,7 +167,7 @@ test('earned distant thorn creak stays readable until the player reaches the gat
 
 
 test('gate choices preview the earned shrine-deep wound reduction only when effective', () => {
-  const html = fs.readFileSync('gemini-feel-lab.html', 'utf8');
+  const html = fs.readFileSync('gemini-feel-lab.html', 'utf8').replace(/\r\n/g, '\n');
   const scoutStart = html.indexOf("      scout.textContent=state.forestFinds.has('shrine')");
   const scoutEnd = html.indexOf('      const cautiousVerb=', scoutStart);
   const cautiousStart = html.indexOf("      const cautiousPayoff=state.forestFinds.has('shrine')");

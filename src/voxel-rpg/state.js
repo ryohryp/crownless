@@ -266,6 +266,8 @@ export function createInitialState() {
     claimedLandmarkIds: [],
     visitDayBuckets: [],
     gatheringCount: 0,
+    bridgeSurvey: null,
+    bridgeBest: 0, // 0=new, 1=returned, 2=outer sentinel, 3=deep sentinel
     victories: 0,
     battle: null,
     lastRevealGearId: null,
@@ -573,6 +575,69 @@ const TELEGRAPHS = Object.freeze([
   { id: 'sweep', label: '大地薙ぎ払い', mult: 1.0 },
 ]);
 
+const BRIDGE_SENTINELS = Object.freeze({
+  outer: { id: 'ruin_guardian', name: '橋下の番兵', level: 3, maxHp: 164, atk: 49, def: 5, isRuinKin: true, drops: { iron_ore: 1, rune_shard: 2 } },
+  deep: { id: 'ruin_guardian', name: '封印の番兵', level: 8, maxHp: 335, atk: 78, def: 10, isRuinKin: true, drops: { rune_shard: 3, ruin_core: 1 } },
+});
+
+export function beginBridgeSurvey(state) {
+  if (state.scene !== 'overlook' || state.bridgeSurvey) return { ok: false };
+  state.bridgeSurvey = { phase: 'route', carried: {}, marker: 0 };
+  state.lastLog = '石橋の下に青い火が灯った。採石場に寄るか、高台から先を見渡すか。';
+  return { ok: true };
+}
+
+export function chooseBridgeRoute(state, route) {
+  const trip = state.bridgeSurvey;
+  if (trip?.phase !== 'route' || !['quarry', 'ledge'].includes(route)) return { ok: false };
+  trip.phase = 'decision';
+  trip.route = route;
+  trip.carried = route === 'quarry' ? { iron_ore: 1, wild_herb: 1 } : { rune_shard: 1 };
+  state.lastLog = route === 'quarry'
+    ? '採石場で鉄鉱石と薬草を拾った。持ち帰れば長剣の材料が揃う。'
+    : '高台から番兵の背を見た。先回りすれば、最初の一撃を弱められる。';
+  return { ok: true };
+}
+
+export function startBridgeSentinel(state, depth = 'outer') {
+  const trip = state.bridgeSurvey;
+  const foe = BRIDGE_SENTINELS[depth];
+  if (trip?.phase !== 'decision' || !foe ||
+      (depth === 'deep' && (state.bridgeBest < 2 || state.hero.equippedWeaponId === 'rusty_shortsword'))) {
+    return { ok: false };
+  }
+  // Take the first fight in the ravine without fabricating a real-world landmark visit.
+  const scouted = trip.route === 'ledge';
+  trip.phase = 'battle';
+  state.scene = 'battle';
+  state.battle = {
+    bridgeDepth: depth, enemy: { ...foe, hp: foe.maxHp }, turn: 1,
+    guardActive: false, focusBonus: false,
+    telegraph: scouted ? { id: 'sweep', label: '高台から先回り。振り向きざまの薙ぎ払い', mult: 1.0 } : TELEGRAPHS[0],
+    outcome: 'ongoing', lastDamageToEnemy: 0, lastDamageToHero: 0, rewards: null, newlyClaimed: false,
+    log: '足元の石が浮いた。岩砕きを受け流せば、番兵に隙ができる。',
+  };
+  state.lastLog = state.battle.log;
+  return { ok: true, battle: state.battle };
+}
+
+export function returnBridgeSurvey(state) {
+  const trip = state.bridgeSurvey;
+  if (!trip || !['decision', 'won'].includes(trip.phase)) return { ok: false };
+  const gained = addMaterials(state, trip.carried);
+  state.bridgeBest = Math.max(state.bridgeBest, trip.marker, 1);
+  if (trip.marker >= 2) {
+    state.victories += 1;
+    grantXp(state, trip.marker === 3 ? 85 : 40);
+  }
+  state.bridgeSurvey = null;
+  state.battle = null;
+  state.scene = 'town';
+  syncHeroCaps(state, true);
+  state.lastLog = `生還。持ち帰った素材：${formatDropsText(gained)}。${state.bridgeBest === 2 ? ' 鉄の長剣を装備すれば、封印の奥を調べられる。' : ''}`;
+  return { ok: true, gained };
+}
+
 export function startGuardianBattle(state, landmarkId = state.selectedLandmarkId) {
   const lm = LANDMARKS.find((item) => item.id === landmarkId) || LANDMARKS[1];
   if (!lm.guardian) {
@@ -635,6 +700,13 @@ export function performBattleAction(state, actionId) {
     return { ok: false, reason: '現在進行中の戦闘がありません。' };
   }
 
+  if (actionId === 'retreat' && battle.bridgeDepth) {
+    battle.outcome = 'retreated';
+    state.bridgeSurvey.phase = 'decision';
+    const returned = returnBridgeSurvey(state);
+    return { ...returned, outcome: 'retreated', log: state.lastLog };
+  }
+
   if (actionId === 'retreat') {
     battle.outcome = 'retreated';
     state.scene = 'overlook';
@@ -679,6 +751,16 @@ export function performBattleAction(state, actionId) {
   if (battle.enemy.hp <= 0) {
     battle.outcome = 'victory';
     battle.lastDamageToHero = 0;
+    if (battle.bridgeDepth) {
+      const trip = state.bridgeSurvey;
+      for (const [id, amount] of Object.entries(battle.enemy.drops)) {
+        trip.carried[id] = (trip.carried[id] || 0) + amount;
+      }
+      trip.phase = 'won';
+      trip.marker = battle.bridgeDepth === 'deep' ? 3 : 2;
+      battle.log = state.lastLog = `番兵が崩れた。拠点まで戻れば ${formatDropsText(trip.carried)} を確保できる。`;
+      return { ok: true, outcome: 'victory', heroDamageDealt, heroHealed, log: battle.log };
+    }
     state.victories += 1;
 
     // AGENTS.md invariant: Guardians ONLY drop materials & XP, never finished equippable gear.
@@ -714,7 +796,8 @@ export function performBattleAction(state, actionId) {
   // Enemy turn
   const telegraph = battle.telegraph || TELEGRAPHS[0];
   const rawEnemyDmg = Math.max(6, Math.round(battle.enemy.atk * telegraph.mult - stats.def * 0.45));
-  const enemyDamage = battle.guardActive ? Math.max(3, Math.round(rawEnemyDmg * 0.35)) : rawEnemyDmg;
+  const enemyDamage = telegraph.id === 'stagger' ? 0 :
+    (battle.guardActive ? Math.max(3, Math.round(rawEnemyDmg * 0.35)) : rawEnemyDmg);
   battle.guardActive = false;
   state.hero.hp = Math.max(0, state.hero.hp - enemyDamage);
   battle.lastDamageToHero = enemyDamage;
@@ -724,7 +807,12 @@ export function performBattleAction(state, actionId) {
     state.scene = 'town';
     // Player is carried back alive to town Forge/Inn with materials intact, HP restored.
     syncHeroCaps(state, true);
-    battle.log = `力尽きたが、拠点の仲間により街へ運ばれた。手持ちの素材はすべて無事だ！`;
+    if (battle.bridgeDepth) {
+      state.bridgeSurvey = null;
+      battle.log = '救助されて街に戻った。今回拾った素材だけを失った。倉庫の素材は無事だ。';
+    } else {
+      battle.log = '力尽きたが、拠点の仲間により街へ運ばれた。手持ちの素材はすべて無事だ！';
+    }
     state.lastLog = battle.log;
     return {
       ok: true,
@@ -736,11 +824,13 @@ export function performBattleAction(state, actionId) {
   }
 
   battle.turn += 1;
-  battle.telegraph = TELEGRAPHS[battle.turn % TELEGRAPHS.length];
+  const parry = Boolean(battle.bridgeDepth && guardUsed && telegraph.id === 'heavy_smash');
+  battle.telegraph = parry ? { id: 'stagger', label: '体勢を崩した。反撃の好機', mult: 0 }
+    : TELEGRAPHS[(battle.bridgeDepth ? battle.turn - 1 : battle.turn) % TELEGRAPHS.length];
 
   battle.log = guardUsed
     ? `見切り防御！ 被ダメージを ${enemyDamage} に抑え、次の反撃に備えた。`
-    : `${skill.name}で ${heroDamageDealt} ダメージ！ 敵の反撃で ${enemyDamage} ダメージを受けた。`;
+    : `${skill.name}で ${heroDamageDealt} ダメージ！${enemyDamage ? ` 敵の反撃で ${enemyDamage} ダメージを受けた。` : ' 崩した体勢を突いて、反撃を許さなかった。'}`;
   state.lastLog = battle.log;
 
   return {
@@ -770,6 +860,7 @@ export function saveState(state, storage = globalThis.localStorage) {
       claimedLandmarkIds: [...new Set(state.claimedLandmarkIds)],
       visitDayBuckets: [...new Set(state.visitDayBuckets)],
       gatheringCount: Number(state.gatheringCount) || 0,
+      bridgeBest: state.bridgeBest,
       victories: Number(state.victories) || 0,
     };
     storage.setItem(SAVE_STORAGE_KEY, JSON.stringify(payload));
@@ -823,6 +914,7 @@ export function loadState(storage = globalThis.localStorage) {
     if (Array.isArray(parsed.visitDayBuckets)) {
       state.visitDayBuckets = parsed.visitDayBuckets.filter((s) => typeof s === 'string').slice(-30);
     }
+    state.bridgeBest = Math.max(0, Math.min(3, Math.floor(Number(parsed.bridgeBest) || 0)));
     state.gatheringCount = Math.max(0, Math.floor(Number(parsed.gatheringCount) || 0));
     state.victories = Math.max(0, Math.floor(Number(parsed.victories) || 0));
     syncHeroCaps(state, false);
