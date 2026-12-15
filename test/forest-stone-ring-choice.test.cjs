@@ -65,3 +65,28 @@ test('stone ring: barter refuses missing fang and scrap overflow',()=>{
   s.expedition.scrap=995;
   assert.equal(E.act(s,'forest-glade-barter').expedition.field.gladeChoice,false);
 });
+
+
+test('stone ring: omen trades carried scrap for focus once without spending herbs',()=>{
+  const s=atRing();
+  s.expedition.scrap=3;
+  s.expedition.focus=1;
+  const a=E.act(s,'forest-glade-omen');
+  assert.equal(a.expedition.scrap,1);
+  assert.equal(a.expedition.focus,3);
+  assert.equal(a.expedition.potions,s.expedition.potions);
+  assert.equal(a.expedition.field.gladeChoice,true);
+  assert.equal(E.act(a,'forest-glade-excavate').expedition.hp,a.expedition.hp);
+});
+
+test('stone ring: omen refuses insufficient scrap or focus already at least three',()=>{
+  const s=atRing();
+  s.expedition.scrap=1;
+  assert.equal(E.act(s,'forest-glade-omen').expedition.field.gladeChoice,false);
+  s.expedition.scrap=3;
+  s.expedition.focus=4;
+  const a=E.act(s,'forest-glade-omen');
+  assert.equal(a.expedition.field.gladeChoice,false);
+  assert.equal(a.expedition.focus,4);
+  assert.equal(a.expedition.scrap,3);
+});

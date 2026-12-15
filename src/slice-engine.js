@@ -713,7 +713,7 @@
       }
       // The discovered stone ring presents a one-time, player-controlled
       // choice: preserve the current expedition or risk health for smithing loot.
-      if ((action==='forest-glade-rest'||action==='forest-glade-excavate'||action==='forest-glade-moss'||action==='forest-glade-waymark'||action==='forest-glade-ritual'||action==='forest-glade-trial'||action==='forest-glade-barter') &&
+      if ((action==='forest-glade-rest'||action==='forest-glade-excavate'||action==='forest-glade-moss'||action==='forest-glade-waymark'||action==='forest-glade-ritual'||action==='forest-glade-trial'||action==='forest-glade-barter'||action==='forest-glade-omen') &&
           x.place==='wood' && x.depth===1 && x.room===0 &&
           x.field?.pos===F.GLADE && x.field.glade && !x.field.gladeChoice) {
         if(action==='forest-glade-trial'){
@@ -744,6 +744,11 @@
           x.hp-=4;
           x.materials.marshFiber++;
           x.log=['石環の裏にある湿った裂け目を調べ、霧葦 +1 を採集。体力 −4。生還できなければ失う。'];
+        }else if(action==='forest-glade-omen'){
+          if(x.scrap<2 || x.focus>=3)return s;
+          x.scrap-=2;
+          x.focus=3;
+          x.log=['石環に鉄片2個を供え、次の戦いに備えて敵の気配を読む。集中が3になった。遠征中の一度きりの選択だ。'];
         }else if(action==='forest-glade-barter'){
           if(x.materials.wolfFang<1 || x.scrap>994)return s;
           x.materials.wolfFang--;
