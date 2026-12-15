@@ -44,3 +44,49 @@ test('stone ring: reject lethal excavation and unaffordable offering',()=>{
   assert.equal(E.act(s,'forest-glade-excavate').expedition.materials.wolfFang,0);
   assert.equal(E.act(s,'forest-glade-rest').expedition.field.gladeChoice,false);
 });
+
+
+test('stone ring: barter exchanges carried fang for scrap once, not warehouse loot',()=>{
+  const s=atRing();
+  s.expedition.materials.wolfFang=1;
+  s.expedition.scrap=2;
+  const a=E.act(s,'forest-glade-barter');
+  assert.equal(a.expedition.materials.wolfFang,0);
+  assert.equal(a.expedition.scrap,7);
+  assert.equal(a.expedition.field.gladeChoice,true);
+  assert.equal(E.act(a,'forest-glade-barter').expedition.scrap,7);
+  assert.deepEqual(a.materials,s.materials);
+});
+
+test('stone ring: barter refuses missing fang and scrap overflow',()=>{
+  const s=atRing();
+  assert.equal(E.act(s,'forest-glade-barter').expedition.field.gladeChoice,false);
+  s.expedition.materials.wolfFang=1;
+  s.expedition.scrap=995;
+  assert.equal(E.act(s,'forest-glade-barter').expedition.field.gladeChoice,false);
+});
+
+
+test('stone ring: omen trades carried scrap for focus once without spending herbs',()=>{
+  const s=atRing();
+  s.expedition.scrap=3;
+  s.expedition.focus=1;
+  const a=E.act(s,'forest-glade-omen');
+  assert.equal(a.expedition.scrap,1);
+  assert.equal(a.expedition.focus,3);
+  assert.equal(a.expedition.potions,s.expedition.potions);
+  assert.equal(a.expedition.field.gladeChoice,true);
+  assert.equal(E.act(a,'forest-glade-excavate').expedition.hp,a.expedition.hp);
+});
+
+test('stone ring: omen refuses insufficient scrap or focus already at least three',()=>{
+  const s=atRing();
+  s.expedition.scrap=1;
+  assert.equal(E.act(s,'forest-glade-omen').expedition.field.gladeChoice,false);
+  s.expedition.scrap=3;
+  s.expedition.focus=4;
+  const a=E.act(s,'forest-glade-omen');
+  assert.equal(a.expedition.field.gladeChoice,false);
+  assert.equal(a.expedition.focus,4);
+  assert.equal(a.expedition.scrap,3);
+});
