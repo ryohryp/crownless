@@ -31,14 +31,14 @@ async function walkForestToWolf(page) {
   }
 }
 
-// The discovered forest's primary CTA now opens action combat. Existing
-// tactical/exploration smoke scenarios deliberately choose the preserved route.
+// The canonical forest is now the visible primary expedition. The action
+// experiment stays optional in details and has separate save/progression.
 async function departClassicForest(page) {
-  const legacy=page.locator('.action-forest-preview [data-action="depart"][data-value="wood"]');
-  if (!await legacy.count()) {
-    await page.locator('.nearby-card-actions [data-action="nearby-view"]').click();
-  }
-  await legacy.click();
+  const main=page.locator('.nearby-card-actions [data-action="depart"][data-value="wood"]');
+  if (await main.count()) {await main.click();return;}
+  const detail=page.locator('.action-forest-preview [data-action="depart"][data-value="wood"]');
+  if (!await detail.count()) await page.locator('.nearby-card-actions [data-action="nearby-view"]').click();
+  await detail.click();
 }
 
 async function main() {
@@ -159,11 +159,9 @@ async function main() {
         assert.equal(await page.locator(".nearby-paper-map").count(), 1, "travel tabs must return to map");
 
 
-        // The forest's main card now launches real-time action combat.
-        // The original walkable/tactical forest is still available by explicit
-        // choice from the details panel; verify that legacy path separately.
-        await page.locator('.nearby-card-actions [data-action="nearby-view"]').click();
-        await page.locator('.action-forest-preview [data-action="depart"][data-value="wood"]').click();
+        // The forest's main CTA launches the canonical walkable field where
+        // gathering, stone-ring choices and provisional loot can be playtested.
+        await departClassicForest(page);
         assert.equal(await page.locator(".expedition-layout.path-stage").count(), 0);
         assert.equal(await page.locator(".expedition-layout:not(.battle-layout)").count(), 1);
         const world = page.locator('.forest-field');
@@ -218,8 +216,8 @@ async function main() {
         assert(!/宝箱.*未発見|森の秘密/.test(await page.locator('.forest-field-footer').innerText()),
           'unfound treasure or hidden discoveries must not be advertised in the footer');
         assert.equal(await page.locator('.forest-field .field-cell').count(),49,'larger woodland renders forty-nine real cells');
-        assert.equal(await page.locator('.forest-field .field-cell.wall').count(),19,
-          'impenetrable tree masses are part of the field, not decorative background');
+        assert.equal(await page.locator('.forest-field .field-cell.wall').count(),18,
+          'tree masses remain impassable; the lantern passage is a deliberate non-wall tile');
         assert((await page.locator('.forest-field .field-cell.veiled').count())>14,
           'most of the land must actually be hidden at the beginning');
         const fogObscuresWall=await page.evaluate(()=>{
@@ -273,6 +271,12 @@ async function main() {
         await page.screenshot({path:path.join(output,'forest-wolf-risk-no-waypoint-'+width+'.png')});
         await wolfGate.click();
         assert.equal(await page.locator(".battle-layout .combat-enemy-summary").count(), 1, "the wolf den must render exactly one actual battle");
+        const quick=page.locator('.combat-fast-choice [data-action="auto-fight"]');
+        assert.equal(await quick.isVisible(),true,'one-tap battle result must be immediately available');
+        assert.equal(await quick.isEnabled(),true,'quick battle button must be actionable');
+        assert.equal(await page.locator('.combat-choice-grid [data-action="strike"]').isVisible(),false,
+          'ordinary battles begin compact, not with four repetitive buttons');
+        await page.locator('.combat-manual > summary').click();
         const battleLayout=await page.evaluate(()=>{
           const names=['.combat-situation','.combat-decision','.combat-support'];
           const items=names.map(selector=>{
@@ -522,7 +526,10 @@ async function main() {
         await page.screenshot({path:path.join(output,'map-production-'+width+'.png')});
         await departClassicForest(page);
         await walkForestToWolf(page);
-        assert.equal(await page.locator('.combat-choice-grid .choice').count(),4,'wide phones/desktop share the same tactical options');
+        assert.equal(await page.locator('.combat-fast-choice [data-action="auto-fight"]').isVisible(),true,
+          'normal battles show one-tap combat first');
+        await page.locator('.combat-manual > summary').click();
+        assert.equal(await page.locator('.combat-choice-grid .choice').count(),4,'wide phones/desktop preserve optional tactical choices');
         assert.equal(await page.locator('.combat-choice-grid [data-action="guard"]').isVisible(),true);
         await page.screenshot({path:path.join(output,'combat-production-'+width+'.png')});
         await page.locator('.combat-choice-grid [data-action="guard"]').click();
@@ -667,7 +674,10 @@ async function main() {
       await poiPage.locator('.nearby-track-tile[data-value="-1,0"]').click();
       await departClassicForest(poiPage);
       await walkForestToWolf(poiPage);
-      assert.equal(await poiPage.locator('.combat-manual').getAttribute('open'),'','four choices should appear by default');
+      assert.equal(await poiPage.locator('.combat-fast-choice [data-action="auto-fight"]').isVisible(),true,
+        'a forged weapon does not bury the quick-combat option');
+      await poiPage.locator('.combat-manual > summary').click();
+      assert.equal(await poiPage.locator('.combat-manual').getAttribute('open'),'','manual tactics remain available on request');
       assert.match(await poiPage.locator('.combat-manual').innerText(),/反撃/,'new shield changes the available guard decision');
       await poiPage.screenshot({path:path.join(output,'crafted-shield-combat-390.png')});
     } finally {
@@ -877,7 +887,7 @@ async function main() {
       try {
         await rolePage.goto(url);
         await rolePage.locator('[data-action="mode"][data-value="demo"]').click();
-        const defaultDepart=rolePage.locator('.nearby-card-actions [data-action="action-forest-lab"]');
+        const defaultDepart=rolePage.locator('.nearby-card-actions [data-action="depart"][data-value="wood"]');
         assert.equal(await defaultDepart.isEnabled(),true,'normal adventurer departure must remain enabled on '+width);
         const centerHit=async locator=>locator.evaluate(el=>{
           const r=el.getBoundingClientRect();
@@ -891,11 +901,10 @@ async function main() {
         const asSmith=await rolePage.evaluate(()=>JSON.parse(localStorage.getItem('crownless-expedition-v1-demo')));
         assert.equal(asSmith.activeCharacter,1,'smith role is the actual saved state');
         await rolePage.locator('.bottom-navigation [data-action="tab"][data-value="explore"]').click();
-        await rolePage.locator('.nearby-card-actions [data-action="nearby-view"]').click();
-        const readyDepart=rolePage.locator('.action-forest-preview [data-action="depart-as-adventurer"][data-value="wood"]');
+        const readyDepart=rolePage.locator('.nearby-card-actions [data-action="depart-as-adventurer"][data-value="wood"]');
         assert.equal(await readyDepart.count(),1,'smith can see the explicit role-switching departure');
         assert.equal(await readyDepart.isEnabled(),true,'smith departure must not be a dead disabled control');
-        assert.match(await readyDepart.innerText(),/従来の探索遠征（ターン制）/);
+        assert.match(await readyDepart.innerText(),/冒険者に交代して森へ遠征/);
         await readyDepart.scrollIntoViewIfNeeded();
         const smithHit=await centerHit(readyDepart);
         assert(smithHit.hit && smithHit.rect.top>=0 && smithHit.rect.bottom<=height+2,
@@ -1404,6 +1413,7 @@ async function main() {
         assert.equal(s.expedition.enemy.kind,'knight');
         assert.match(await page.locator('.intent').innerText(),/耳に残る盾の音。初手は強撃が効きそうだ。/,
           'earned clue must be visible at the first actual attack choice on a phone');
+        await page.locator('.combat-manual > summary').click();
         await page.locator('[data-action="heavy"]').click();
         s=await saved();
         assert.match(s.expedition.log.join(' '),/耳で覚えた盾の音に合わせて強撃/,
@@ -1537,6 +1547,7 @@ async function main() {
         assert.equal(s.expedition.enemy.kind,'wraith');
         assert.match(await page.locator('.combat-situation .intent small').innerText(),/水面で読んだ薙ぎ払い/,
           'only scouting earns the opening parry clue on the actual combat screen');
+        await page.locator('.combat-manual > summary').click();
         await page.locator('[data-action="guard"]').click();
         assert.match(await page.locator('.combat-clue-outcome').innerText(),/薙ぎ払いを受け流した/,
           'successful parry feedback is visible outside collapsed phone combat logs');
