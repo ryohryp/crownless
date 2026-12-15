@@ -44,3 +44,24 @@ test('stone ring: reject lethal excavation and unaffordable offering',()=>{
   assert.equal(E.act(s,'forest-glade-excavate').expedition.materials.wolfFang,0);
   assert.equal(E.act(s,'forest-glade-rest').expedition.field.gladeChoice,false);
 });
+
+
+test('stone ring: barter exchanges carried fang for scrap once, not warehouse loot',()=>{
+  const s=atRing();
+  s.expedition.materials.wolfFang=1;
+  s.expedition.scrap=2;
+  const a=E.act(s,'forest-glade-barter');
+  assert.equal(a.expedition.materials.wolfFang,0);
+  assert.equal(a.expedition.scrap,7);
+  assert.equal(a.expedition.field.gladeChoice,true);
+  assert.equal(E.act(a,'forest-glade-barter').expedition.scrap,7);
+  assert.deepEqual(a.materials,s.materials);
+});
+
+test('stone ring: barter refuses missing fang and scrap overflow',()=>{
+  const s=atRing();
+  assert.equal(E.act(s,'forest-glade-barter').expedition.field.gladeChoice,false);
+  s.expedition.materials.wolfFang=1;
+  s.expedition.scrap=995;
+  assert.equal(E.act(s,'forest-glade-barter').expedition.field.gladeChoice,false);
+});
