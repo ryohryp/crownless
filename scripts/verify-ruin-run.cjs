@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {mkdirSync} = require('node:fs');
 const path = require('node:path');
 const {chromium} = require('playwright');
-const out = path.resolve(process.env.CROWNLESS_CAPTURE_DIR || '.qa/browser/bridge-survey');
+const out = path.resolve(process.env.CROWNLESS_CAPTURE_DIR || '.qa/browser/ruin-run');
 mkdirSync(out, {recursive:true});
 const server = spawn(process.execPath, [path.join(__dirname, 'serve-slice.cjs')], {cwd:path.resolve(__dirname, '..'), env:{...process.env,PORT:'0'}, stdio:['ignore','pipe','inherit']});
 (async () => {
@@ -32,7 +32,7 @@ const server = spawn(process.execPath, [path.join(__dirname, 'serve-slice.cjs')]
         await page.waitForTimeout(750);
         await page.screenshot({path:path.join(out,key+'-'+width+'.png')});
       };
-      await page.goto(origin+'/',{waitUntil:'networkidle'});
+      await page.goto(origin+'/ruin-run.html',{waitUntil:'networkidle'});
       await page.waitForFunction(()=>window.CrownlessVoxel?.getLoadedModels().includes('hero'));
       assert.equal(await page.evaluate(()=>window.CrownlessVoxel.getRendererMode()), 'webgl');
       if (width===1280) { await capture('04-overlook'); await page.close(); continue; }

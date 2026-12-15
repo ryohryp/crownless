@@ -309,9 +309,9 @@ body {
   font-size: 0.74rem;
   color: #f4ead2;
   text-align: center;
-  white-space: normal;
-  text-wrap: pretty;
-  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .material-strip {

@@ -200,7 +200,7 @@ export class WorldRenderer {
         const keep = this.overlookGroup.userData.castleKeep;
         if (keep) {
           while (keep.children.length > 0) keep.remove(keep.children[0]);
-          castleGlb.scale.setScalar(0.95);
+          castleGlb.scale.setScalar(1.15);
           keep.add(castleGlb);
         }
       })
@@ -411,12 +411,12 @@ export class WorldRenderer {
 
     if (active === 'overlook') {
       this.scene.fog.color.setHex(0x88728c);
-      this.scene.fog.density = 0.016;
+      this.scene.fog.density = 0.012;
       this.hemiLight.color.setHex(0xffdfb8);
       this.hemiLight.groundColor.setHex(0x2c3b59);
       this.hemiLight.intensity = 1.1;
       this.sunLight.color.setHex(0xffc978);
-      this.sunLight.intensity = 2.08;
+      this.sunLight.intensity = 1.85;
       this.sunLight.position.set(-14, 16, -18);
       this.pointLight.color.setHex(0x38e8ff);
       this.pointLight.position.set(-4.8, 3.2, 3.2);
@@ -651,12 +651,11 @@ export class WorldRenderer {
       }
     } else {
       // Frame hero cleanly above bottom HUD while keeping Rune Portal, Bridge, Castle & Dragon in view
-      const portrait = this.camera.aspect < 0.75;
-      camX = this.heroPos.x * 0.35 + (portrait ? 1.2 : 2.2) + Math.sin(t * 0.35) * 0.13;
-      camY = portrait ? 4.8 : 5.8;
-      camZ = 14.8 + (this.heroPos.z - 5.4) * 0.25;
-      lookX = 1.1 + this.heroPos.x * 0.25;
-      lookY = portrait ? -0.15 : 2.2;
+      camX = this.heroPos.x * 0.35 + Math.sin(t * 0.35) * 0.22;
+      camY = 4.6;
+      camZ = 13.8 + (this.heroPos.z - 5.4) * 0.25;
+      lookX = 0.3 + this.heroPos.x * 0.25;
+      lookY = 0.55;
       lookZ = -6.5;
     }
 

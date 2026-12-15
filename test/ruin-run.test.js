@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { beginBridgeSurvey, chooseBridgeRoute, createInitialState, craftItem, loadState,
-  performBattleAction, returnBridgeSurvey, saveState, startBridgeSentinel } from '../src/voxel-rpg/state.js';
+  performBattleAction, returnBridgeSurvey, saveState, startBridgeSentinel } from '../src/voxel-rpg-ruin/state.js';
 
 function start(state, route, depth) {
   assert.equal(beginBridgeSurvey(state).ok, true);
