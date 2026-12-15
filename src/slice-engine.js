@@ -713,7 +713,7 @@
       }
       // The discovered stone ring presents a one-time, player-controlled
       // choice: preserve the current expedition or risk health for smithing loot.
-      if ((action==='forest-glade-rest'||action==='forest-glade-excavate'||action==='forest-glade-moss'||action==='forest-glade-waymark'||action==='forest-glade-ritual'||action==='forest-glade-trial') &&
+      if ((action==='forest-glade-rest'||action==='forest-glade-excavate'||action==='forest-glade-moss'||action==='forest-glade-waymark'||action==='forest-glade-ritual'||action==='forest-glade-trial'||action==='forest-glade-barter') &&
           x.place==='wood' && x.depth===1 && x.room===0 &&
           x.field?.pos===F.GLADE && x.field.glade && !x.field.gladeChoice) {
         if(action==='forest-glade-trial'){
@@ -744,6 +744,11 @@
           x.hp-=4;
           x.materials.marshFiber++;
           x.log=['石環の裏にある湿った裂け目を調べ、霧葦 +1 を採集。体力 −4。生還できなければ失う。'];
+        }else if(action==='forest-glade-barter'){
+          if(x.materials.wolfFang<1 || x.scrap>994)return s;
+          x.materials.wolfFang--;
+          x.scrap+=5;
+          x.log=['石環の祭壇に狼牙を供え、埋もれた鉄片 +5 を得た。どちらの素材も生還までは背嚢の中だ。'];
         }else if(action==='forest-glade-rest'){
           if(x.scrap<3 || x.hp>=maxHp(n))return s;
           x.scrap-=3;
