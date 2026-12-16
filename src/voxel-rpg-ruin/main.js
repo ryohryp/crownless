@@ -7,7 +7,6 @@ import {
   returnBridgeSurvey,
   startBridgeSentinel,
   craftItem,
-  createEphemeralGeoSession,
   createInitialState,
   equipGear,
   gatherAtOverlook,
@@ -27,7 +26,6 @@ let state = loaded.state;
 let activeDrawer = null;
 let revealGearId = null;
 let lastSaveMsg = '';
-const geoSession = createEphemeralGeoSession();
 
 const canvas = document.getElementById('world-canvas');
 const minimapCanvas = document.getElementById('minimap-canvas');
@@ -161,30 +159,6 @@ function handleAction(action, targetEl) {
     advanceRealWorldWalk(state, 0.6);
     persistState();
     refreshUI();
-    return;
-  }
-
-  if (action === 'geo-check') {
-    if (!navigator.geolocation) {
-      state.lastLog = 'この端末では位置情報が利用できません。「歩行シミュレート」をご利用ください。';
-      refreshUI();
-      return;
-    }
-    state.lastLog = '現在地を確認中…（座標は保存されません）';
-    refreshUI();
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const res = geoSession.processCoordinates(state, pos.coords);
-        if (!res.ok) state.lastLog = res.reason;
-        persistState();
-        refreshUI();
-      },
-      () => {
-        state.lastLog = '位置情報が許可されませんでした。「歩行シミュレート」で進行できます。';
-        refreshUI();
-      },
-      { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 }
-    );
     return;
   }
 
