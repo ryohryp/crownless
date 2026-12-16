@@ -457,13 +457,13 @@ export function renderDrawerContent(drawerEl, drawerId, state, extra = {}) {
     drawerEl.innerHTML = `
       <div class="sheet-card">
         <div class="sheet-header">
-          <h3>🗺️ 現実の移動 × 異界マップ</h3>
+          <h3>🗺️ 試遊用の異界マップ</h3>
           <button class="close-btn" data-action="close-drawer" aria-label="閉じる">✕</button>
         </div>
         <div class="world-link-banner">
           <div class="link-split">
             <div class="link-half real">
-              <span class="link-tag">現実世界</span>
+              <span class="link-tag">仮想移動</span>
               <small>累計 ${state.walkedKm.toFixed(1)} km 踏破</small>
             </div>
             <div class="link-arrow">➜</div>
@@ -472,14 +472,11 @@ export function renderDrawerContent(drawerEl, drawerId, state, extra = {}) {
               <small>${next ? `${next.name}まで ${remKm.toFixed(1)}km` : '全拠点開放済み'}</small>
             </div>
           </div>
-          <div class="link-caption">📍 現実の移動が、世界の探索につながる（生座標は保存されません）</div>
+          <div class="link-caption">試遊専用の仮想移動です。実際の位置情報は取得しません。</div>
         </div>
         <div class="link-actions">
           <button class="action-pill primary" data-action="walk-sim">
             <span>🚶 +0.6km 歩行シミュレート</span>
-          </button>
-          <button class="action-pill" data-action="geo-check">
-            <span>📡 現在地で共鳴チェック</span>
           </button>
         </div>
         <div class="card-list">
