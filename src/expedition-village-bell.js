@@ -165,7 +165,9 @@
     const source = state.destinations.find((item) => item && item.id === lead.villageLead.sourceDestinationId);
     if (!source || source.id !== DESTINATION_ID) return null;
     const stage = lead.villageLead.approachId === RING ? "watchfire" : "storehouse";
-    if (source.villageRestoration === stage) { unlockRestoredRoute(state, stage); return source; }
+    source.villageRestorations = Array.from(new Set([...(source.villageRestorations || []), ...(source.villageRestoration ? [source.villageRestoration] : [])]));
+    if (source.villageRestorations.includes(stage)) { unlockRestoredRoute(state, stage); return source; }
+    source.villageRestorations.push(stage);
     source.villageRestoration = stage;
     source.name = stage === "watchfire" ? "見張り火の灯る村" : "物資庫を取り戻した村";
     source.opportunityTags = Array.from(new Set([
@@ -193,9 +195,11 @@
     if (!state || !report || report.outcome !== "success" || !Array.isArray(state.destinations)) return null;
     const route = state.destinations.find((item) => item && item.id === report.destinationId && item.villageRestoredRoute);
     const village = state.destinations.find((item) => item && item.id === DESTINATION_ID);
-    if (!route || !village || village.villageRestoration !== route.villageRestoredRoute) return null;
+    if (!route || !village || !(village.villageRestorations || [village.villageRestoration]).includes(route.villageRestoredRoute)) return null;
     const facility = route.villageRestoredRoute === "watchfire" ? "watchtower" : "forge";
-    if (village.villageFacility === facility) return village;
+    village.villageFacilities = Array.from(new Set([...(village.villageFacilities || []), ...(village.villageFacility ? [village.villageFacility] : [])]));
+    if (village.villageFacilities.includes(facility)) return village;
+    village.villageFacilities.push(facility);
     village.villageFacility = facility;
     village.opportunityTags = Array.from(new Set([...(village.opportunityTags || []),
       facility === "watchtower" ? "scouting" : "smithing"]));
@@ -213,7 +217,7 @@
   function forgeMinePass(state) {
     const village = state && Array.isArray(state.destinations)
       && state.destinations.find((item) => item && item.id === DESTINATION_ID);
-    if (!village || village.villageFacility !== "forge" || !Array.isArray(state.securedLoot)) return null;
+    if (!village || !(village.villageFacilities || [village.villageFacility]).includes("forge") || !Array.isArray(state.securedLoot)) return null;
     const id = "village-forge:sealed-mine";
     const existing = state.destinations.find((item) => item && item.id === id);
     if (existing) return existing;
@@ -237,7 +241,7 @@
   function buildCrystalBeacon(state) {
     const village = state && Array.isArray(state.destinations)
       && state.destinations.find(item => item && item.id === DESTINATION_ID);
-    if (!village || village.villageFacility !== "forge" || !Array.isArray(state.securedLoot)) return null;
+    if (!village || !(village.villageFacilities || [village.villageFacility]).includes("forge") || !Array.isArray(state.securedLoot)) return null;
     const id = "village-forge:crystal-grotto";
     const existing = state.destinations.find(item => item && item.id === id);
     if (existing) return existing;
