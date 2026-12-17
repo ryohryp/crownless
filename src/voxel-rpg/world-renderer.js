@@ -17,8 +17,6 @@ const WEAPON_GLB_MAP = {
   dragon: 'assets/models/weapon_dragon.glb',
 };
 
-import { buildPaintedBackdrop, paintedWeapon, emberMotes, glazePaintedMesh } from './painted-view.js';
-
 const SCENE_BG = {
   overlook: 0x3b4875,
   battle: 0x161b29,
@@ -122,7 +120,6 @@ export class WorldRenderer {
     this._applySceneVisibility();
     this.resize();
     this._loadBlenderAssets();
-    this._loadPaintedStages();
     this._startLoop();
   }
 
@@ -168,8 +165,7 @@ export class WorldRenderer {
     if (this.mode !== 'webgl') return;
 
     // 1. Hero body + equipped weapon
-    this._fetchGlb('hero', 'assets/models/painted_hero.glb')
-      .catch(() => this._fetchGlb('hero_fallback', 'assets/models/hero.glb'))
+    this._fetchGlb('hero', 'assets/models/hero.glb')
       .then((heroMesh) => {
         if (this.disposed) return;
         while (this.hero.children.length > 0) {
@@ -178,7 +174,7 @@ export class WorldRenderer {
         this.glbHeroRoot = new THREE.Group();
         this.glbHeroRoot.add(heroMesh);
         this.glbWeaponAnchor = new THREE.Group();
-        this.glbWeaponAnchor.position.set(0.43, 0.93, 0.15);
+        this.glbWeaponAnchor.position.set(0.54, 0.72, 0.16);
         this.glbWeaponAnchor.rotation.x = Math.PI * 0.42;
         this.glbHeroRoot.add(this.glbWeaponAnchor);
         this.hero.add(this.glbHeroRoot);
@@ -204,7 +200,7 @@ export class WorldRenderer {
         const keep = this.overlookGroup.userData.castleKeep;
         if (keep) {
           while (keep.children.length > 0) keep.remove(keep.children[0]);
-          castleGlb.scale.setScalar(0.95);
+          castleGlb.scale.setScalar(1.15);
           keep.add(castleGlb);
         }
       })
@@ -227,56 +223,15 @@ export class WorldRenderer {
     this._applyGuardianGlbIfNeeded(this.currentGuardianId);
   }
 
-  _loadPaintedStages() {
-    this.glbPaintedStages = new Map();
-    for (const [key, mood, target] of [
-      ['painted_valley', 'valley', () => this.overlookGroup],
-      ['painted_arena', 'arena', () => this.battleGroup],
-      ['painted_forge', 'forge', () => this.townGroup],
-    ]) {
-      this._fetchGlb(key, 'assets/models/' + key + '.glb').then((model) => {
-        if (this.disposed) return;
-        const scenicLayer = new THREE.Group();
-        model.traverse(glazePaintedMesh);
-        scenicLayer.add(buildPaintedBackdrop(THREE, mood), model);
-        if (mood !== 'arena') {
-          const motes = emberMotes(THREE, mood);
-          scenicLayer.add(motes);
-          scenicLayer.userData.motes = motes;
-        }
-        this.glbPaintedStages.set(mood, scenicLayer);
-        this._paintStage(target(), mood);
-      }).catch(() => {});
-    }
-  }
-
-  _paintStage(group, mood) {
-    const decor = this.glbPaintedStages?.get(mood);
-    if (!group || !decor || group.userData.painted) return;
-    const { guardian, slashArc, revealStage } = group.userData;
-    for (const mesh of group.children) {
-      if (mesh !== guardian && mesh !== slashArc && mesh !== revealStage) mesh.visible = false;
-    }
-    group.add(decor);
-    group.userData.painted = decor;
-  }
-
-  setPaintedRoute(route) {
-    if (route === 'quarry') this.walkTarget = { x: -2.8, z: 2.65 };
-    if (route === 'ledge') this.walkTarget = { x: 3.0, z: 2.7 };
-  }
-
   _applyGuardianGlbIfNeeded(guardianId) {
-    const modelName = guardianId === 'ruin_guardian' ? 'ruin_guardian' : 'painted_guardian';
-    this._fetchGlb(modelName, 'assets/models/painted_sentinel.glb')
+    if (guardianId !== 'ruin_guardian') return;
+    this._fetchGlb('ruin_guardian', 'assets/models/ruin_guardian.glb')
       .then((guardianGlb) => {
-        if (this.disposed || this.currentGuardianId !== guardianId) return;
+        if (this.disposed || this.currentGuardianId !== 'ruin_guardian') return;
         const guardian = this.battleGroup?.userData?.guardian;
         if (!guardian) return;
         while (guardian.children.length > 0) guardian.remove(guardian.children[0]);
         guardian.userData = { isGlb: true };
-        guardianGlb.rotation.y = Math.PI * -.10;
-        if (guardianId !== 'ruin_guardian') guardianGlb.scale.setScalar(1.18);
         guardian.add(guardianGlb);
       })
       .catch(() => {});
@@ -315,7 +270,6 @@ export class WorldRenderer {
     }
     this.battleGroup = buildDungeonArena(THREE, this.kit, guardianId);
     this.scene.add(this.battleGroup);
-    this._paintStage(this.battleGroup, 'arena');
     this._applyGuardianGlbIfNeeded(guardianId);
     this._applySceneVisibility();
   }
@@ -326,10 +280,6 @@ export class WorldRenderer {
     if (this.glbWeaponAnchor) {
       while (this.glbWeaponAnchor.children.length > 0) {
         this.glbWeaponAnchor.remove(this.glbWeaponAnchor.children[0]);
-      }
-      if (this.loadedModelKeys.has('hero')) {
-        this.glbWeaponAnchor.add(paintedWeapon(THREE, this.currentWeaponTier));
-        return;
       }
       const glbUrl = WEAPON_GLB_MAP[this.currentWeaponTier];
       if (glbUrl) {
@@ -359,13 +309,6 @@ export class WorldRenderer {
       showcasePivot.remove(showcasePivot.children[0]);
     }
     const tier = weaponTier || 'dragon';
-    if (this.glbPaintedStages?.has('forge')) {
-      const weapon = paintedWeapon(THREE, tier);
-      weapon.scale.setScalar(1.45);
-      showcasePivot.add(weapon);
-      revealStage.visible = true;
-      return;
-    }
     const glbUrl = WEAPON_GLB_MAP[tier];
     if (glbUrl) {
       this._fetchGlb(`weapon_${tier}`, glbUrl)
@@ -406,14 +349,10 @@ export class WorldRenderer {
     const rect = this.canvas.getBoundingClientRect();
     const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
     const ny = ((clientY - rect.top) / rect.height) * 2 - 1;
-    if (this.camera) {
-      const ray = new THREE.Raycaster();
-      ray.setFromCamera(new THREE.Vector2(nx, -ny), this.camera);
-      const hit = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0), new THREE.Vector3());
-      if (hit && hit.z >= 2.3 && hit.z <= 8.0 && hit.x >= -3.6 && hit.x <= 3.8) {
-        this.walkTarget = { x: hit.x, z: hit.z };
-      }
-    }
+    // Map screen tap roughly onto the plateau bounds
+    const tx = Math.max(-3.6, Math.min(3.8, nx * 3.8));
+    const tz = Math.max(2.6, Math.min(7.6, 5.2 + ny * 2.2));
+    this.walkTarget = { x: tx, z: tz };
   }
 
   triggerSlashEffect() {
@@ -471,35 +410,35 @@ export class WorldRenderer {
     this.scene.background.setHex(SCENE_BG[this.currentSceneName] || SCENE_BG.overlook);
 
     if (active === 'overlook') {
-      this.scene.fog.color.setHex(0xc6a491);
-      this.scene.fog.density = 0.019;
+      this.scene.fog.color.setHex(0x88728c);
+      this.scene.fog.density = 0.012;
       this.hemiLight.color.setHex(0xffdfb8);
       this.hemiLight.groundColor.setHex(0x2c3b59);
       this.hemiLight.intensity = 1.1;
       this.sunLight.color.setHex(0xffc978);
-      this.sunLight.intensity = 2.08;
-      this.sunLight.position.set(-10, 15, 4);
+      this.sunLight.intensity = 1.85;
+      this.sunLight.position.set(-14, 16, -18);
       this.pointLight.color.setHex(0x38e8ff);
       this.pointLight.position.set(-4.8, 3.2, 3.2);
       this.pointLight.intensity = 2.4;
       this.hero.position.set(this.heroPos.x, 0, this.heroPos.z);
       this.hero.rotation.y = this.heroRotY;
     } else if (active === 'battle') {
-      this.scene.fog.color.setHex(0x8f8583);
+      this.scene.fog.color.setHex(0x1b2236);
       this.scene.fog.density = 0.018;
       this.hemiLight.color.setHex(0xa8c2ff);
-      this.hemiLight.groundColor.setHex(0x585062);
+      this.hemiLight.groundColor.setHex(0x283045);
       this.hemiLight.intensity = 1.35;
-      this.sunLight.color.setHex(0xf4ce9a);
+      this.sunLight.color.setHex(0xd0e2ff);
       this.sunLight.intensity = 1.75;
       this.sunLight.position.set(-7, 12, 8);
       this.pointLight.color.setHex(0x38e8ff);
       this.pointLight.position.set(-4.6, 2.2, -2.2);
       this.pointLight.intensity = 2.8;
-      this.hero.position.set(-1.48, 0, 1.4);
+      this.hero.position.set(-2.1, 0, 1.4);
       this.hero.rotation.y = 2.35;
     } else if (active === 'town') {
-      this.scene.fog.color.setHex(0xa68077);
+      this.scene.fog.color.setHex(0x1f263e);
       this.scene.fog.density = 0.016;
       this.hemiLight.color.setHex(0x9fb4eb);
       this.hemiLight.groundColor.setHex(0x2c2420);
@@ -679,10 +618,6 @@ export class WorldRenderer {
       }
     }
 
-    for (const decor of this.glbPaintedStages?.values() || []) {
-      if (decor.userData.motes) { decor.userData.motes.position.y = Math.sin(t * .9) * .28; decor.userData.motes.rotation.y = t * .075; }
-    }
-
     // Camera framing & subtle sway
     let camX = 0;
     let camY = 4.6;
@@ -692,12 +627,12 @@ export class WorldRenderer {
     let lookZ = -5;
 
     if (this.currentSceneName === 'battle') {
-      camX = -1.0;
-      camY = 5.6;
-      camZ = 10.0;
-      lookX = 0.23;
-      lookY = 1.0;
-      lookZ = -1.0;
+      camX = -1.6;
+      camY = 4.2;
+      camZ = 9.8;
+      lookX = 0.0;
+      lookY = 1.1;
+      lookZ = -0.8;
     } else if (this.currentSceneName === 'town') {
       camX = -0.4;
       camY = 3.4;
@@ -716,13 +651,12 @@ export class WorldRenderer {
       }
     } else {
       // Frame hero cleanly above bottom HUD while keeping Rune Portal, Bridge, Castle & Dragon in view
-      const portrait = this.camera.aspect < 0.75;
-      camX = this.heroPos.x * 0.25 + (portrait ? 1.85 : 2.6) + Math.sin(t * 0.35) * 0.12;
-      camY = portrait ? 7.5 : 8.9;
-      camZ = 15.9 + (this.heroPos.z - 5.4) * 0.25;
-      lookX = 2.25 + this.heroPos.x * 0.15;
-      lookY = portrait ? -.42 : .8;
-      lookZ = -5;
+      camX = this.heroPos.x * 0.35 + Math.sin(t * 0.35) * 0.22;
+      camY = 4.6;
+      camZ = 13.8 + (this.heroPos.z - 5.4) * 0.25;
+      lookX = 0.3 + this.heroPos.x * 0.25;
+      lookY = 0.55;
+      lookZ = -6.5;
     }
 
     if (this.shakeTimer > 0) {

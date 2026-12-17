@@ -30,35 +30,33 @@ export function createVoxelTextures(THREE) {
     const canvas = makePixelCanvas(size, (ctx, s) => painter(ctx, s, rng));
     const tex = new THREE.CanvasTexture(canvas);
     tex.magFilter = THREE.NearestFilter;
-    tex.minFilter = THREE.NearestMipmapLinearFilter;
+    tex.minFilter = THREE.NearestFilter;
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.generateMipmaps = true;
+    tex.generateMipmaps = false;
     textures[name] = tex;
   }
 
   // Lush pixel grass top
-  buildTex('grassTop', 32, 101, (ctx, s, rng) => {
-    // Cluster tones in patches; single bright grass pixels should be highlights, not noise.
-    const palette = ['#51684a', '#64784e', '#778655', '#87945b', '#9a9e65'];
+  buildTex('grassTop', 16, 101, (ctx, s, rng) => {
+    const palette = ['#449e3d', '#4fb045', '#5ec24e', '#3a8a36', '#67cc56'];
     for (let y = 0; y < s; y++) {
       for (let x = 0; x < s; x++) {
-        const wave = Math.sin(x * Math.PI / 8) * .6 + Math.cos(y * Math.PI / 8 + x * Math.PI / 16) * .7;
-        const tone = Math.round(2 + wave + (rng() - .5) * 1.2);
-        ctx.fillStyle = palette[Math.max(0, Math.min(4, tone))];
+        ctx.fillStyle = palette[Math.floor(rng() * palette.length)];
         ctx.fillRect(x, y, 1, 1);
       }
     }
-    ctx.fillStyle = '#a1a76a';
-    for (let i = 0; i < 22; i++) {
+    // Subtle sunlit micro blades
+    ctx.fillStyle = '#7de068';
+    for (let i = 0; i < 18; i++) {
       ctx.fillRect(Math.floor(rng() * s), Math.floor(rng() * s), 1, 1);
     }
   });
 
   // Stratified earthy cliff rock / dirt
   buildTex('cliffDirt', 16, 202, (ctx, s, rng) => {
-    const palette = ['#6d625b', '#776b63', '#605650', '#807369', '#554b48'];
+    const palette = ['#6d4f3a', '#7c5b43', '#5c4130', '#87654c', '#4e3729'];
     for (let y = 0; y < s; y++) {
       for (let x = 0; x < s; x++) {
         const band = ((y >> 2) + Math.floor(rng() * 2)) % palette.length;
@@ -621,8 +619,7 @@ export function buildOverlookWorld(THREE, kit) {
 
   // Multi-Arch Stone Bridge with true stepped voxel arch ribs & crenellated parapets
   const bridge = new THREE.Group();
-  bridge.position.set(0.2, -2.7, -17);
-  bridge.rotation.y = 0.34;
+  bridge.position.set(0, -1.5, -12);
   box(bridge, 26, 0.85, 3.2, 0, 3.3, 0, null, { tex: 'stoneBrick', tileSize: 1.8 });
   // Parapet walls + merlon crenellations
   box(bridge, 26, 0.42, 0.28, 0, 3.92, 1.42, null, { tex: 'stoneBrick', tileSize: 1.5 });
@@ -699,8 +696,7 @@ export function buildOverlookWorld(THREE, kit) {
 
   // Far Background: Detailed Cliffside Medieval Voxel Castle
   const castle = new THREE.Group();
-  castle.position.set(5.8, 5.2, -31);
-  castle.scale.setScalar(0.72);
+  castle.position.set(7.5, 4.5, -24);
   box(castle, 14, 12, 10, 0, -6.5, 0, null, { tex: 'cliffDirt', tileSize: 3.0 });
   box(castle, 14.4, 1.3, 10.4, 0, 0.2, 0, null, { tex: 'grassTop', tileSize: 2.5 });
   const castleKeep = new THREE.Group();
@@ -739,64 +735,35 @@ export function buildOverlookWorld(THREE, kit) {
   function addMountain(mx, mz, w, h) {
     const m = new THREE.Group();
     m.position.set(mx, 0, mz);
-    // Piecewise, asymmetric stepped ridge rather than a stack of four slabs.
-    const skyline = [.23,.32,.43,.49,.56,.64,.69,.85,.94,1,.89,.83,.77,.67,.52,.38,.28];
-    const stone = [0x676277, 0x777283, 0x857c87, 0x777385];
-    const snow = [0xc6c0c3, 0xd7c8c5, 0xc9c5d1];
-    const step = w / skyline.length;
-    skyline.forEach((r, i) => {
-      const top = h * r;
-      const x = (i - 8) * step;
-      const z = Math.sin(i * .74) * w * .09;
-      const depth = w * (.38 + r * .23);
-      const snowHeight = Math.max(0, top - h * (.68 + Math.sin(i * 2.1) * .055));
-      const stoneHeight = top - snowHeight;
-      box(m, step + .015, stoneHeight, depth, x, stoneHeight / 2, z, stone[i % stone.length]);
-      if (snowHeight > 0) {
-        box(m, step + .015, snowHeight, depth * .82, x, stoneHeight + snowHeight / 2, z - .15, snow[i % snow.length]);
-      }
-    });
+    box(m, w, h * 0.5, w * 0.8, 0, h * 0.25, 0, null, { tex: 'mountainSlate', tileSize: 3.5 });
+    box(m, w * 0.72, h * 0.3, w * 0.62, 0, h * 0.62, 0, null, { tex: 'mountainSlate', tileSize: 3.0 });
+    box(m, w * 0.48, h * 0.22, w * 0.42, 0, h * 0.84, 0, null, { tex: 'snowCap', tileSize: 2.5 });
+    box(m, w * 0.26, h * 0.16, w * 0.24, 0, h * 0.98, 0, null, { tex: 'snowCap', tileSize: 2.0 });
     root.add(m);
   }
-  addMountain(-10, -38, 19, 15);
+  addMountain(-11, -34, 14, 18);
   addMountain(-24, -30, 12, 14);
   addMountain(22, -32, 15, 16);
 
   // Sculpted Flying Voxel Dragon in sunset sky
   const dragon = new THREE.Group();
   dragon.position.set(-7, 11.5, -22);
-  box(dragon, 0.88, 0.68, 1.7, 0, 0, 0, 0x3d314a);
-  const neck = box(dragon, 0.40, 0.45, 0.91, 0, 0.31, 0.9, 0x3d314a);
-  neck.rotation.x = -0.57;
-  box(dragon, 0.55, 0.38, 0.75, 0, 0.65, 1.55, 0x42344c);
-  box(dragon, 0.14, 0.35, 0.38, -0.2, 0.9, 1.32, 0x433649);
-  box(dragon, 0.14, 0.35, 0.38, 0.2, 0.9, 1.32, 0x433649);
-  for (let i = 0; i < 9; i++) {
-    const s = 0.46 - i * 0.043;
-    const tail = box(dragon, s, s * .8, .41, i * i * .015, -.015*i, -.80-i*.28, 0x3c3047);
-    tail.rotation.y = -.09 * i;
-  }
-  // Bent leading edge and notched trailing edge read as a drake even from the phone camera.
-  function makeWing(side) {
-    const wing = new THREE.Group();
-    wing.position.set(0.34 * side, .21, .16);
-    const front = new THREE.Shape();
-    [[0,.41],[.74,1.22],[1.28,1.39],[2.05,.94],[3.15,.18],[2.5,.15],
-      [2.2,-.75],[1.67,-.4],[1.25,-1.01],[.76,-.64],[.40,-.91],[0,-.52]]
-      .forEach(([x,z], i) => i ? front.lineTo(x*side,z) : front.moveTo(x*side,z));
-    front.closePath();
-    const membrane = new THREE.Mesh(new THREE.ShapeGeometry(front), new THREE.MeshBasicMaterial({
-      color:0x66506c, side:THREE.DoubleSide
-    }));
-    membrane.rotation.x = Math.PI / 2;
-    wing.add(membrane);
-    const bone = box(wing,.82,.08,.12,.37*side,.04,-.72,0x45364e,{castShadow:false});
-    bone.rotation.y = side * .76;
-    dragon.add(wing);
-    return wing;
-  }
-  const leftWing = makeWing(-1);
-  const rightWing = makeWing(1);
+  box(dragon, 0.95, 0.78, 2.6, 0, 0, 0, 0x3b3545);
+  box(dragon, 0.55, 0.55, 1.2, 0, 0.32, 1.6, 0x494154);
+  box(dragon, 0.2, 0.25, 0.4, -0.2, 0.66, 1.2, 0x625770); // horns
+  box(dragon, 0.2, 0.25, 0.4, 0.2, 0.66, 1.2, 0x625770);
+  box(dragon, 0.42, 0.34, 2.2, 0, -0.08, -2.1, 0x342f3d);
+  box(dragon, 0.2, 0.2, 0.9, 0, -0.1, -3.4, 0x2d2835);
+  const leftWing = new THREE.Group();
+  leftWing.position.set(-0.5, 0.25, 0.2);
+  box(leftWing, 2.6, 0.14, 1.4, -1.3, 0.08, 0, 0x463d52);
+  box(leftWing, 1.2, 0.12, 0.9, -2.8, 0.16, -0.15, 0x584d66);
+  dragon.add(leftWing);
+  const rightWing = new THREE.Group();
+  rightWing.position.set(0.5, 0.25, 0.2);
+  box(rightWing, 2.6, 0.14, 1.4, 1.3, 0.08, 0, 0x463d52);
+  box(rightWing, 1.2, 0.12, 0.9, 2.8, 0.16, -0.15, 0x584d66);
+  dragon.add(rightWing);
   root.add(dragon);
 
   root.userData = {

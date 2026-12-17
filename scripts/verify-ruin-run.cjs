@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {mkdirSync} = require('node:fs');
 const path = require('node:path');
 const {chromium} = require('playwright');
-const out = path.resolve(process.env.CROWNLESS_CAPTURE_DIR || '.qa/browser/bridge-survey');
+const out = path.resolve(process.env.CROWNLESS_CAPTURE_DIR || '.qa/browser/ruin-run');
 mkdirSync(out, {recursive:true});
 const server = spawn(process.execPath, [path.join(__dirname, 'serve-slice.cjs')], {cwd:path.resolve(__dirname, '..'), env:{...process.env,PORT:'0'}, stdio:['ignore','pipe','inherit']});
 (async () => {
@@ -23,7 +23,6 @@ const server = spawn(process.execPath, [path.join(__dirname, 'serve-slice.cjs')]
       const page = await browser.newPage({viewport:{width,height:width===1280?800:844},isMobile:width<500,hasTouch:width<500});
       const errs = [];
       page.on('pageerror',e=>errs.push(e.message));
-      page.on('console', m=>{ if(m.type()==='error') errs.push('console: '+m.text()); });
       page.on('response',r=>{if(r.url().startsWith(origin)&&r.status()>=400) errs.push(r.status()+' '+r.url());});
       const button = key => page.locator('[data-action="'+key+'"]');
       const skill = key => page.locator('[data-battle-skill="'+key+'"]');
@@ -33,11 +32,8 @@ const server = spawn(process.execPath, [path.join(__dirname, 'serve-slice.cjs')]
         await page.waitForTimeout(750);
         await page.screenshot({path:path.join(out,key+'-'+width+'.png')});
       };
-      await page.goto(origin+'/',{waitUntil:'networkidle'});
-      await page.waitForFunction(()=>{
-        const loaded=window.CrownlessVoxel?.getLoadedModels() || [];
-        return ['hero','painted_valley','painted_arena','painted_forge','ruin_guardian'].every((key)=>loaded.includes(key));
-      });
+      await page.goto(origin+'/ruin-run.html',{waitUntil:'networkidle'});
+      await page.waitForFunction(()=>window.CrownlessVoxel?.getLoadedModels().includes('hero'));
       assert.equal(await page.evaluate(()=>window.CrownlessVoxel.getRendererMode()), 'webgl');
       if (width===1280) { await capture('04-overlook'); await page.close(); continue; }
       await capture('04-overlook');

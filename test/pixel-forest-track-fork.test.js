@@ -108,7 +108,7 @@ test('fork signs differ by environmental evidence, not destination labels or arr
 });
 
 test('the live post-track HUD asks for observation, not a prescribed gate route', () => {
-  const html = fs.readFileSync('gemini-feel-lab.html', 'utf8').replace(/\r\n/g, '\n');
+  const html = fs.readFileSync('gemini-feel-lab.html', 'utf8');
   const start = html.indexOf('    const label=guardian\\n'.replace('\\n', '\n'));
   const end = html.indexOf('    if(hint.textContent!==label)', start);
   assert(start >= 0 && end > start, 'evaluate the real forest HUD label expression');
@@ -126,7 +126,7 @@ test('the live post-track HUD asks for observation, not a prescribed gate route'
 });
 
 test('the field HUD keeps the unvisited fork visible after either first discovery', () => {
-  const html = fs.readFileSync('gemini-feel-lab.html', 'utf8').replace(/\r\n/g, '\n');
+  const html = fs.readFileSync('gemini-feel-lab.html', 'utf8');
   const start = html.indexOf('    const label=guardian' + String.fromCharCode(10));
   const end = html.indexOf('    if(hint.textContent!==label)', start);
   assert(start >= 0 && end > start, 'evaluate the live HUD, not a duplicate hint rule');
@@ -230,7 +230,7 @@ test('bridge is safe before atlas load and rebakes its stone grain after load', 
 });
 
 test('restored camp reopens the real departure panel on page load', () => {
-  const html = fs.readFileSync('gemini-feel-lab.html', 'utf8').replace(/\r\n/g, '\n');
+  const html = fs.readFileSync('gemini-feel-lab.html', 'utf8');
   const start = html.lastIndexOf('  window.onload = () => {');
   const end = html.indexOf('\n  };', start);
   assert(start >= 0 && end > start, 'find the live page-load initializer');
