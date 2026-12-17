@@ -4,6 +4,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const isAllowed = name => !name.includes('..') && (
   ['index.html','expedition.html','architecture-lab.html','architecture-lab.js','gemini-feel-lab.html','hero-art-review.html','vendor/three.module.min.js','vendor/GLTFLoader.js','vendor/BufferGeometryUtils.js'].includes(name) ||
+  name === 'ruin-run.html' || name === 'painted-run.html' || name === 'hd2d-run.html' || (name.startsWith('src/voxel-rpg-hd2d/') && name.endsWith('.js') && !name.slice('src/voxel-rpg-hd2d/'.length).includes('/')) ||
+  (name.startsWith('src/voxel-rpg-painted/') && name.endsWith('.js') && name.slice('src/voxel-rpg-painted/'.length).indexOf('/') === -1) ||
+  (name.startsWith('src/voxel-rpg-ruin/') && name.endsWith('.js') && name.slice('src/voxel-rpg-ruin/'.length).indexOf('/') === -1) ||
   (name.endsWith('.css') && !name.includes('/')) ||
   (name.startsWith('src/') && name.endsWith('.js') && name.indexOf('/', 4) === -1) ||
   (name.startsWith('src/voxel-rpg/') && name.endsWith('.js') && name.indexOf('/', 14) === -1) ||
@@ -13,8 +16,8 @@ const isAllowed = name => !name.includes('..') && (
    'docs/assets/player-unarmed-approved-pixel-anchor-v1.png',
    'docs/assets/candidates/hero-walk-v1/walk.png',
    'assets/action-forest/terrain.png','assets/action-forest/objects.png',
-   'assets/action-forest/hero-idle.png','assets/action-forest/hero-walk.png','assets/action-forest/crownless-hd2d-traveller.png',
-   'assets/action-forest/hero-red-scarf-atlas.png'].includes(name) ||
+   'assets/action-forest/hero-idle.png','assets/action-forest/hero-walk.png',
+   'assets/action-forest/hero-red-scarf-atlas.png','assets/action-forest/crownless-hd2d-traveller.png'].includes(name) ||
   (name.startsWith('assets/castle-bridge/') && name.endsWith('.png') && name.indexOf('/', 21) === -1) ||
   (name.startsWith('assets/') && name.endsWith('.svg') && name.indexOf('/', 7) === -1)
 );

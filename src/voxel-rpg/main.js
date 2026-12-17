@@ -2,10 +2,6 @@ import {
   GEAR_CATALOG,
   SAVE_STORAGE_KEY,
   advanceRealWorldWalk,
-  beginBridgeSurvey,
-  chooseBridgeRoute,
-  returnBridgeSurvey,
-  startBridgeSentinel,
   craftItem,
   createEphemeralGeoSession,
   createInitialState,
@@ -117,36 +113,6 @@ function handleAction(action, targetEl) {
     return;
   }
 
-  if (action === 'bridge-start' || action === 'bridge-quarry' || action === 'bridge-ledge') {
-    activeDrawer = null;
-    if (action === 'bridge-start') beginBridgeSurvey(state);
-    else {
-      const route = action === 'bridge-quarry' ? 'quarry' : 'ledge';
-      if (chooseBridgeRoute(state, route).ok) renderer.setPaintedRoute(route);
-    }
-    refreshUI();
-    return;
-  }
-  if (action === 'bridge-cancel' && state.bridgeSurvey?.phase === 'route') {
-    state.bridgeSurvey = null;
-    state.lastLog = '旅立ちの丘へ戻った。';
-    refreshUI();
-    return;
-  }
-  if (action === 'bridge-fight' || action === 'bridge-deep') {
-    const res = startBridgeSentinel(state, action === 'bridge-deep' ? 'deep' : 'outer');
-    if (res.ok) renderer.setScene('battle', { guardianId: res.battle.enemy.id });
-    refreshUI();
-    return;
-  }
-  if (action === 'bridge-return') {
-    if (returnBridgeSurvey(state).ok) {
-      setSceneAndRefresh('town');
-      persistState();
-      refreshUI();
-    }
-    return;
-  }
   if (action === 'goto-overlook') {
     activeDrawer = null;
     setSceneAndRefresh('overlook');
@@ -205,7 +171,6 @@ function handleAction(action, targetEl) {
   }
 
   if (action === 'return-after-battle') {
-    if (state.battle?.bridgeDepth && !returnBridgeSurvey(state).ok) return;
     state.battle = null;
     setSceneAndRefresh('town');
     persistState();
@@ -260,7 +225,6 @@ function handleAction(action, targetEl) {
 document.addEventListener('click', (event) => {
   const dockBtn = event.target.closest('.dock-btn');
   if (dockBtn) {
-    if (state.bridgeSurvey) return;
     const dockId = dockBtn.dataset.dock;
     if (dockId === 'expedition') {
       activeDrawer = null;
@@ -274,7 +238,7 @@ document.addEventListener('click', (event) => {
   }
 
   const minimapWrap = event.target.closest('#minimap-trigger');
-  if (minimapWrap && !state.bridgeSurvey) {
+  if (minimapWrap) {
     openDrawer('map');
     return;
   }
@@ -290,7 +254,7 @@ document.addEventListener('click', (event) => {
     }
     if (res.outcome === 'retreated') {
       state.battle = null;
-      setSceneAndRefresh(state.scene === 'town' ? 'town' : 'overlook');
+      setSceneAndRefresh('overlook');
       persistState();
       return;
     }
@@ -302,17 +266,13 @@ document.addEventListener('click', (event) => {
       spawnFloatingNumber(`+${res.heroHealed}`, 'hero-heal', renderer.getHeroScreenAnchor());
     }
     if (res.enemyDamage > 0) {
-      const battleAtImpact = state.battle;
       setTimeout(() => {
-        if (state.battle !== battleAtImpact) return;
         renderer.triggerEnemySmash();
         spawnFloatingNumber(`-${res.enemyDamage}`, 'hero-hit', renderer.getHeroScreenAnchor());
       }, 220);
     }
     if (res.outcome === 'defeat') {
-      const lostBattle = state.battle;
       setTimeout(() => {
-        if (state.battle !== lostBattle) return;
         state.battle = null;
         setSceneAndRefresh('town');
         persistState();
@@ -395,6 +355,5 @@ refreshUI();
 window.CrownlessVoxel = {
   getState: () => state,
   getRendererMode: () => renderer.mode,
-  getHd2dTravelerState: () => renderer.getHd2dTravelerState(),
   getLoadedModels: () => renderer.getLoadedModels(),
 };

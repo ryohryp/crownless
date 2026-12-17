@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FACE, FRAME, facingRow, walkFrame } from '../src/voxel-rpg/hd2d-traveler.js';
+import { FACE, FRAME, facingRow, walkFrame } from '../src/voxel-rpg-hd2d/hd2d-traveler.js';
 
 test('HD-2D traveller keeps four cardinal silhouettes and avoids idle jitter',()=>{
   assert.equal(facingRow(0,.1), FACE.up);

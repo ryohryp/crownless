@@ -56,7 +56,7 @@ test('shrine-first late salvage remains provisional, one-time and lost on defeat
 });
 
 test('late track discovery feedback never promises a retroactive shrine injury reduction', () => {
-  const html = fs.readFileSync('gemini-feel-lab.html', 'utf8').replace(/\r\n/g, '\n');
+  const html = fs.readFileSync('gemini-feel-lab.html', 'utf8');
   const start = html.indexOf("      spawnPopup(discovery.spot.id==='shrine' && discovery.damage?");
   const suffix = ",f.x,f.z,f.y+48,'#fde68a');";
   const end = html.indexOf(suffix, start);
@@ -146,7 +146,7 @@ test('shrine-first moss knowledge improves gate herbs, without loot, overheal or
   assert.equal(D.uncover(gate,full,'return',140,140,false,'heal').reason,'full');
   assert.equal(full.has('hollow'),false,'a useless heal does not consume the gate');
 
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
   const start=html.indexOf('      const gateHealAmount=');
   const end=html.indexOf("      document.getElementById('forestGateStakes')",start);
   assert(start>=0 && end>start,'evaluate the live gate healing button');
@@ -165,7 +165,7 @@ test('shrine-first moss knowledge improves gate herbs, without loot, overheal or
 });
 
 test('gate salvage feedback acknowledges only an earned shrine-first wound reduction', () => {
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
   const start=html.indexOf("      spawnPopup(discovery.spot.id==='shrine' && discovery.damage?");
   const suffix=",f.x,f.z,f.y+48,'#fde68a');";
   const end=html.indexOf(suffix,start);
@@ -228,7 +228,7 @@ test('reading tracks first improves one shrine herb choice without creating free
   assert.equal(R.returnAlive(run,50+herbs.heal),true);
   assert.equal(run.banked,1,'only an actual safe return banks the track fang');
 
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
   const start=html.indexOf('      // Tracks reveal a better herb patch');
   const end=html.indexOf('      // Show what each material route',start);
   assert(start>=0 && end>start,'test the live phone shrine-heal label expression');
@@ -284,7 +284,7 @@ test('gate-first careful scouting lowers later shrine deep-search injury without
   assert.equal(D.uncover(gate,herbs,'return',120,140,true,'heal').ok,true);
   assert.equal(D.shrineRiskDamage(herbs,true),3,
     'choosing healing does not also earn a deep-search discount');
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
   assert.match(html,/state\.forestFinds\.has\('hollow-scout'\) && !rpg\.tempered\?'／石門の見切りで負傷 -1'/,
     'the live phone button previews the extra injury reduction only when effective');
   assert.match(html,/CrownlessForestDiscoveries\.shrineRiskDamage\(state\.forestFinds,rpg\.crafted,rpg\.tempered\)/,
@@ -293,7 +293,7 @@ test('gate-first careful scouting lowers later shrine deep-search injury without
 
 
 test('shrine and gate herb outcomes show only effective clue bonuses and lost fang choice', () => {
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
   const start=html.indexOf('      // Show the actual earned herb benefit');
   const suffix="f.x,f.z,f.y+48,'#86efac');";
   const end=html.indexOf(suffix,start);
@@ -362,7 +362,7 @@ test('no-loot scouting preserves the last HP and trades the gate fang for a futu
 });
 
 test('phone gate offers an explicit scout-only tradeoff without revealing a hidden route', () => {
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8').replace(/\r\n/g, '\n');
+  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
   assert.match(html,/id="forestGateScout"[^>]*min-h-11/);
   assert.match(html,/const scoutOutclassed=rpg\.crafted && rpg\.tempered && cautiousCost===0/,
     'a tempered sword makes wound-free cautious salvage strictly better than no-loot scouting');

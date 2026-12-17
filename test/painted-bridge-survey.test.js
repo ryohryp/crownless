@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { beginBridgeSurvey, chooseBridgeRoute, createInitialState, craftItem, loadState,
-  performBattleAction, returnBridgeSurvey, saveState, startBridgeSentinel } from '../src/voxel-rpg/state.js';
+  performBattleAction, returnBridgeSurvey, saveState, startBridgeSentinel } from '../src/voxel-rpg-painted/state.js';
 
 function start(state, route, depth) {
   assert.equal(beginBridgeSurvey(state).ok, true);
@@ -89,4 +89,11 @@ test('the save migration keeps banked bridge progress but not unreturned expedit
   assert.equal(loaded.bridgeSurvey, null);
   assert.equal(loaded.materials.iron_ore, 3);
   assert.equal(loaded.materials.rune_shard, 0);
+});
+
+test('painted experiment uses a separate save key', async () => {
+  const painted = await import('../src/voxel-rpg-painted/state.js');
+  const base = await import('../src/voxel-rpg/state.js');
+  assert.equal(painted.SAVE_STORAGE_KEY, 'crownless.painted.save.v1');
+  assert.notEqual(painted.SAVE_STORAGE_KEY, base.SAVE_STORAGE_KEY);
 });
