@@ -647,3 +647,23 @@ test("mirror overload requires inscription and trades a greedy gauntlet for two 
   locked.destinations.push({ id: "village-forge:mirror-chamber", name: "鏡の間", family: "cave", dangerTags: ["guardian"], opportunityTags: [] });
   assert.equal(village.prepareMirrorPath({ inputs: { destinationId: "village-forge:mirror-chamber" } }, "overload", locked), false);
 });
+
+
+test("both restored roads and facilities remain usable after save reload", () => {
+  const current = state();
+  for (const approach of [village.QUIET, village.RING]) {
+    const first = report();
+    village.decorateReport(first, expedition(approach));
+    const lead = village.unlockFollowup(current, first);
+    village.restoreVillage(current, report(), { inputs: { destinationId: lead.id } });
+  }
+  for (const id of ["village-restored:ore-trail", "village-restored:watch-road"]) {
+    assert.ok(village.upgradeVillageFromRoad(current, { ...report(), destinationId: id }));
+  }
+  const restored = JSON.parse(JSON.stringify(current));
+  assert.deepEqual(restored.destinations[0].villageRestorations.sort(), ["storehouse", "watchfire"]);
+  assert.deepEqual(restored.destinations[0].villageFacilities.sort(), ["forge", "watchtower"]);
+  restored.securedLoot = [{ id: "ore-trail-iron" }];
+  assert.equal(village.forgeMinePass(restored).id, "village-forge:sealed-mine");
+  assert.equal(restored.securedLoot.length, 0);
+});
