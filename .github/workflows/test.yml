@@ -73,6 +73,8 @@ jobs:
         run: node scripts/verify-pages-forest.cjs
       - name: Independent 3D ruin run phone smoke
         run: node scripts/verify-ruin-run.cjs
+      - name: Independent painted 3D phone smoke
+        run: node scripts/verify-painted-run.cjs
       - name: Visual candidate temporary placement smoke
         run: node --test test/asset-quality-phone.test.js
       - name: Upload camp-reload phone screenshots
