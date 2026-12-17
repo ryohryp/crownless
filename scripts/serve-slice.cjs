@@ -4,6 +4,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const isAllowed = name => !name.includes('..') && (
   ['index.html','expedition.html','trace-proto.html','architecture-lab.html','architecture-lab.js','gemini-feel-lab.html','hero-art-review.html','vendor/three.module.min.js','vendor/GLTFLoader.js','vendor/BufferGeometryUtils.js'].includes(name) ||
+  name === 'ruin-run.html' || name === 'painted-run.html' ||
+  (name.startsWith('src/voxel-rpg-painted/') && name.endsWith('.js') && name.slice('src/voxel-rpg-painted/'.length).indexOf('/') === -1) ||
+  (name.startsWith('src/voxel-rpg-ruin/') && name.endsWith('.js') && name.slice('src/voxel-rpg-ruin/'.length).indexOf('/') === -1) ||
   (name.endsWith('.css') && !name.includes('/')) ||
   (name.startsWith('src/') && name.endsWith('.js') && name.indexOf('/', 4) === -1) ||
   (name.startsWith('src/voxel-rpg/') && name.endsWith('.js') && name.indexOf('/', 14) === -1) ||
