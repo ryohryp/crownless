@@ -22,7 +22,7 @@ async function portOf(server){
   let browser;
   try{
     const port=await portOf(server);
-    const url='http://127.0.0.1:'+port+'/gemini-feel-lab.html?art=vista';
+    const url='http://127.0.0.1:'+port+'/bridge-comparison-lab.html?art=vista';
     browser=await chromium.launch({headless:true});
     await fs.mkdir(output,{recursive:true});
     for(const [width,height] of [[360,800],[390,844],[430,932],[844,390]]){

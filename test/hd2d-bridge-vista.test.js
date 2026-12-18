@@ -27,7 +27,7 @@ test('castle vista retains exactly separate transparent scenic assets',()=>{
   }
 });
 test('vista is opt-in; the old depth bridge and live interaction remain available',()=>{
-  const html=fs.readFileSync(path.join(__dirname,'../gemini-feel-lab.html'),'utf8');
+  const html=fs.readFileSync(path.join(__dirname,'../bridge-comparison-lab.html'),'utf8');
   assert.match(html,/src="src\/hd2d-bridge-vista\.js"/);
   assert.match(html,/const depthPreview = fxParams\.get\('art'\) === 'depth'/);
   assert.match(html,/const vistaPreview = fxParams\.get\('art'\) === 'vista'/);

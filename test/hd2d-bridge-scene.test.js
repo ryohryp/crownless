@@ -15,7 +15,7 @@ test('candidate bridge artwork tracks real world coordinates while the camera mo
 });
 
 test('HD-2D preview is opt-in and uses original playable forest engine', () => {
-  const html = fs.readFileSync(path.join(__dirname, '../gemini-feel-lab.html'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '../bridge-comparison-lab.html'), 'utf8');
   assert.match(html, /fxParams\.get\('art'\) === 'bridge'/);
   assert.match(html, /bridgeArt\.background/);
   assert.match(html, /bridgeArt\.foreground/);

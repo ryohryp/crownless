@@ -31,7 +31,7 @@ test('site tap uses the same projection as its rendered sprite', () => {
 });
 
 test('near parapet is depth sorted with people, and old forest remains default', () => {
-  const html = fs.readFileSync(path.join(__dirname, '../gemini-feel-lab.html'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '../bridge-comparison-lab.html'), 'utf8');
   assert.match(html, /depthPreview = fxParams\.get\('art'\) === 'depth'/);
   assert.match(html, /activeDepthArt\.ground\(ctx,state\.cameraX,virtualW,getGroundHeightAt\)/);
   assert.match(html, /activeDepthArt\.nearScenery/);

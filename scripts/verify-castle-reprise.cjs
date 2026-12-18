@@ -28,7 +28,7 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'.qa/browser');
           return original.call(this,image,...args);
         };
       });
-      await page.goto('http://127.0.0.1:'+port+'/gemini-feel-lab.html?art=reprise',
+      await page.goto('http://127.0.0.1:'+port+'/bridge-comparison-lab.html?art=reprise',
         {waitUntil:'networkidle'});
       await page.waitForFunction(()=>window.CrownlessForestReadout?.()?.player &&
         window.__paintedLayerDraws>2,null,{timeout:15000});

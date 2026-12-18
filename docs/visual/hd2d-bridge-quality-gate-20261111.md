@@ -2,7 +2,7 @@
 
 ## 対象
 
-- **実際に動く画面**: `gemini-feel-lab.html?art=bridge`。
+- **実際に動く画面**: `bridge-comparison-lab.html?art=bridge`。
 - **比較基準**: `gemini-feel-lab.html`（現行ドット絵）と `?art=classic`（旧描画）。
 - **基準素材**: `assets/action-forest/bridge-hd2d-candidate-v1.webp`。
 - **保持するもの**: 既存の地形高低差、キャラ操作、戦闘、祠・足跡の発見、収集、生還、鍛冶、セーブ。
@@ -56,10 +56,14 @@
 
 ユーザーが提示した夕景の古城・滝・石橋・小さなドット絵パーティの参考画を、新しい探索フィールドの目標とする（#1114 / Visual Canon変更PR #1115）。旧「和紙＋墨」指定よりも、この**探索フィールド限定**の新しいユーザー指示を優先する。ただし参照画のコピー1枚を背景に貼るだけでは合格しない。
 
-- **新しい比較モード**: `gemini-feel-lab.html?art=vista`。既存 `?art=bridge` と `?art=depth` は残す。既定の `gemini-feel-lab.html` と本編 `expedition.html` は変更しない。
+- **新しい比較モード**: `bridge-comparison-lab.html?art=vista`。既存 `?art=bridge` と `?art=depth` は残す。既定の `gemini-feel-lab.html` と本編 `expedition.html` は変更しない。
 - **素材は3ファイルに分離**: `vista-castle.svg`（古城・崖）、`vista-canyon.svg`（峡谷・滝・霧）、`vista-canopy.svg`（前景の樹木）。
 - **視差**: 城14%、峡谷32%、手前樹木70%の異なるカメラ移動割合。実際の歩行可能な橋・物理投影・足元・タップ判定・手前欄干のZソートは `src/hd2d-bridge-depth.js` を共有。
 - **負荷・互換**: SVGはオプトインモードでだけ読み込む。現実GPS、セーブ形式、アイテム、戦闘・製作は変更しない。Canvas2Dで試してから技術選択する。
 - **検証**: `test/hd2d-bridge-vista.test.js` でレイヤー/投影差と旧モード維持を確認。CIで `scripts/verify-castle-vista.cjs` を実ブラウザ起動し360/390/430縦・844横の描画・移動とスクリーンショットを検査する。
 
 **重要**: これは手描きSVGベースの構図・レイヤー検証用試作であり、ユーザー画像と同等のアセット品質を達成したとは主張しない。最初のブラウザテストは描画成立待ちでタイムアウト。現在、未読込のアセット名・ページエラー・実描画回数をCIに出力する診断を追加して調査中。既存機能の改善と新しい背景の視覚評価は分離し、両方の確認が完了するまで `main` へマージしない。
+
+
+## 隔離方針（2026-12-18）
+現行 `gemini-feel-lab.html` は最新mainのまま維持し、未採用の景観比較は `bridge-comparison-lab.html?art=reprise` 等の独立ページでのみ試す。比較ページの保存キーは `crownless-bridge-comparison:` 名前空間に分離。本編や現行ラボのセーブを更新しない。視覚品質の採用判断は未実施。

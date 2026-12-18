@@ -49,7 +49,7 @@ test('player and tap coordinates stay aligned and inside stone-deck region',()=>
 });
 
 test('reprise mode keeps real gestures, discoveries, HUD controls and default game isolated',()=>{
-  const html=fs.readFileSync('gemini-feel-lab.html','utf8');
+  const html=fs.readFileSync('bridge-comparison-lab.html','utf8');
   assert.match(html,/const reprisePreview = fxParams\.get\('art'\) === 'reprise'/);
   assert.match(html,/const drawReprise=drawPixelArt && reprisePreview && repriseArt\.ready\(\)/);
   assert.match(html,/activeDepthArt\.shadow\(ctx,obj\.x/);
