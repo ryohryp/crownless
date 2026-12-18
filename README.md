@@ -87,6 +87,8 @@ npx playwright install chromium
 npm run playtest:smoke
 ```
 
+装備して再戦する流れだけを確認するなら `npm run playtest:gear-rematch`。体験モードで森を探索し、狼牙を持ち帰って短剣を製作します。同じ帰還セーブから鉄剣と短剣で同条件の狼に再戦し、初撃の実ダメージを比較します。成功時の戦闘画面と失敗時の Playwright トレースは `.qa/browser/` に残ります。
+
 これらは表示・操作の技術的な確認であり、人間による「もう一回遊びたいか」の評価には代わりません。
 
 TypeSafe Jev による実ブラウザの高速スモーク確認も任意で実行できます（Node.js 22+ と `TYPESAFE_API_KEY` が必要です）。初回は `npx` が Jev Browser / Chromium を取得する場合があります。

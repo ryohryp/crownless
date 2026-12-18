@@ -43,14 +43,24 @@ jobs:
       - name: Install pinned development dependencies
         run: npm ci --no-audit --no-fund
       - name: Verify precompiled action-scene CSS
+        id: verify-css
         run: |
           npm run build:action-lab-css
           git diff --exit-code -- action-lab-utilities.css
+      - name: Capture generated CSS when reproducibility check fails
+        if: steps.verify-css.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: action-lab-generated-css
+          path: action-lab-utilities.css
+          if-no-files-found: error
+          retention-days: 1
       - name: Unit tests
         run: npm test
 
   mobile-browser:
-    runs-on: ubuntu-latest
+    # Playwright 1.56.1 cannot install Chromium on ubuntu26.04 (run #42511033831).
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -62,17 +72,38 @@ jobs:
       - name: Install pinned test-only Chromium tool
         run: |
           npm install --no-save --package-lock=false playwright@1.56.1
-          npx playwright install --with-deps chromium
+          # ubuntu-latest already provides Chromium's runtime libraries. Avoid
+          # apt --with-deps here: slow Ubuntu font mirrors exhausted the 10m job
+          # before any 360/390/430px browser assertions could run (#40406810398).
+          npx playwright install chromium
       - name: Phone map, landmark and save smoke
         run: npm run playtest:smoke
       - name: Gemini-source combat baseline phone smoke
         run: node scripts/verify-gemini-feel-phone.cjs
       - name: Pixel forest real-input exploration and forge loop
         run: npm run playtest:pixel-forest
+      - name: Approved protagonist walking and comparison phone smoke
+        run: node scripts/verify-hero-still.cjs
+      - name: Published Pages payload normal forest entry
+        run: node scripts/verify-pages-forest.cjs
+      - name: Independent 3D ruin run phone smoke
+        run: node scripts/verify-ruin-run.cjs
+      - name: Independent painted 3D phone smoke
+        run: node scripts/verify-painted-run.cjs
       - name: Visual candidate temporary placement smoke
         run: node --test test/asset-quality-phone.test.js
+      - name: Upload camp-reload phone screenshots
+        # Keep a short-lived visual proof of the camp re-entry flow even on green PR CI.
+        # The broader QA artifact remains failure/manual-only to limit storage.
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: crownless-camp-reload-phone
+          path: .qa/browser/restored-camp-*.png
+          if-no-files-found: warn
+          retention-days: 1
       - name: Upload failed or manually requested QA screenshots
-        # Successful PR checks keep their results in logs; manual runs provide full visual evidence.
+        # Successful PR checks keep other results in logs; manual runs provide full visual evidence.
         if: ${{ failure() || github.event_name == 'workflow_dispatch' }}
         uses: actions/upload-artifact@v4
         with:
