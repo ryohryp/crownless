@@ -82,7 +82,7 @@ jobs:
           const sha = String(process.env.DEPLOY_SHA || '').trim();
           if (!sha) throw new Error('DEPLOY_SHA is required for Pages asset fingerprinting');
           const version = sha.slice(0, 12);
-          for (const path of ['_site/index.html', '_site/expedition.html', '_site/reboot.html', '_site/gemini-feel-lab.html', '_site/hero-art-review.html']) {
+          for (const path of ['_site/index.html', '_site/expedition.html', '_site/trace-proto.html', '_site/reboot.html', '_site/gemini-feel-lab.html', '_site/hero-art-review.html', '_site/painted-run.html']) {
             if (!fs.existsSync(path)) continue;
             const html = fs.readFileSync(path, 'utf8').replace(
               /((?:href|src)=["'])(?!https?:|\/\/|#|data:)([^"'?]+\.(?:css|js))(?:\?[^"']*)?(["'])/g,
@@ -93,12 +93,22 @@ jobs:
           NODE
           touch _site/.nojekyll
 
+      # GitHub's artifact index can lag immediately after upload. Give it time
+      # and scope the name to the run attempt: rerun jobs must not produce two
+      # artifacts with the same name in a single workflow run.
       - uses: actions/upload-pages-artifact@v3
         if: steps.pages.outputs.enabled == 'true'
         with:
           path: _site
+          name: "github-pages-${{ github.run_attempt }}"
+
+      - name: Wait for Pages artifact indexing
+        if: steps.pages.outputs.enabled == 'true'
+        run: sleep 12
 
       - name: Deploy to GitHub Pages
         if: steps.pages.outputs.enabled == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: "github-pages-${{ github.run_attempt }}"
