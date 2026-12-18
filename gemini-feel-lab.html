@@ -51,12 +51,198 @@
   .kabuki-glow {
     animation: kabukiPulse 0.85s infinite;
   }
+  /* The guardian's brief lunge cue must identify the real phone input,
+     without changing touch targets or covering the combat scene. */
+  /* Keep all one-time forest choices reachable on short phone viewports. */
+  .forest-choice-sheet {
+    max-height: calc(100% - 1.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .guardian-scout-cue {
+    outline: 3px solid #bef264;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px rgba(15,23,42,.85), 0 0 16px rgba(190,242,100,.65);
+  }
+  .guardian-dodge-cue {
+    outline: 3px solid #fbbf24;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px rgba(15,23,42,.85), 0 0 16px rgba(251,191,36,.65);
+  }
+  /* Unified ?art=castle-bridge mobile-first HUD: dark-fantasy medieval crest,
+     quest tracker, circular radar minimap, and bottom command dock. */
+  .castle-bridge-brand,.castle-bridge-only,#visualSettingsToggle{display:none}
+  body.castle-bridge-layout .castle-bridge-only{display:block}
+  body.castle-bridge-layout #gameCanvas{image-rendering:auto!important}
+  body.castle-bridge-layout>header{
+    position:absolute!important;top:0;left:0;right:0;z-index:30;
+    flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;
+    gap:8px!important;min-height:44px;max-height:46px;
+    padding:max(4px,env(safe-area-inset-top)) 10px 4px!important;
+    background:linear-gradient(90deg,rgba(14,13,11,.9) 0%,rgba(22,19,15,.76) 42%,rgba(22,19,15,0) 76%)!important;
+    border-bottom:none!important;box-shadow:none!important;pointer-events:none;
+  }
+  body.castle-bridge-layout>header>*{pointer-events:auto}
+  body.castle-bridge-layout .castle-bridge-brand{
+    display:inline-flex;flex-direction:column;align-items:center;justify-content:center;flex:none;
+    padding:2px 8px 2px 4px;line-height:1;white-space:nowrap;
+    text-shadow:0 2px 6px rgba(0,0,0,.95);
+  }
+  body.castle-bridge-layout .cb-brand-title{
+    color:#f7e7c4;font:700 17px "Georgia","Times New Roman",serif;letter-spacing:.4px;
+  }
+  body.castle-bridge-layout .cb-brand-sub{
+    color:#d6be8c;font:700 8.5px "Noto Serif JP","Noto Sans JP",serif;letter-spacing:1.2px;margin-top:2px;
+  }
+  body.castle-bridge-layout .castle-bridge-resource-pill{
+    display:inline-flex;align-items:center;gap:10px;flex:none;
+    padding:4px 12px;border-radius:16px;
+    background:linear-gradient(180deg,rgba(24,21,18,.88),rgba(14,13,11,.92));
+    border:1px solid rgba(198,166,108,.62);
+    box-shadow:0 3px 12px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,236,190,.22);
+    color:#f5e7c6;font-size:11.5px;font-weight:700;white-space:nowrap;
+  }
+  body.castle-bridge-layout .cb-res-item{display:inline-flex;align-items:center;gap:4px}
+  body.castle-bridge-layout .cb-res-coin{color:#f6d379}
+  body.castle-bridge-layout .cb-res-crystal{color:#a5b4fc}
+  body.castle-bridge-layout .cb-res-bag{color:#e7cba0}
+  body.castle-bridge-layout>header>div:nth-of-type(2){display:none!important}
+  body.castle-bridge-layout #wantedBadge{display:none!important}
+  body.castle-bridge-layout:not([data-cb-hint="true"]) #rpgStatusBadge,
+  body.castle-bridge-layout:not([data-cb-hint="true"]) #forestExploreHint{display:none!important}
+  body.castle-bridge-layout #visualSettingsToggle{
+    display:inline-flex;align-items:center;justify-content:center;flex:none;
+    margin-left:auto;margin-right:86px;
+    min-width:44px;min-height:44px;border:1px solid rgba(196,164,108,.65);
+    border-radius:8px;background:rgba(24,22,18,.84);color:#f4dfb9;font-size:16px;
+    box-shadow:0 3px 10px rgba(0,0,0,.6);
+  }
+  body.castle-bridge-layout>header>div:last-of-type{display:none!important}
+  body.castle-bridge-layout[data-settings-open="true"]>header>div:last-of-type{
+    display:flex!important;position:absolute;top:48px;right:10px;z-index:70;
+    width:min(340px,calc(100vw - 20px));max-height:60dvh;overflow:auto;
+    flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px;
+    padding:12px;background:rgba(26,24,20,.96);border:1px solid #b7a277;border-radius:8px;
+    box-shadow:0 8px 32px rgba(0,0,0,.78);pointer-events:auto;
+  }
+  body.castle-bridge-layout>header>div:last-of-type>button{min-height:44px}
+  body.castle-bridge-layout>header+div{display:none!important}
+  body.castle-bridge-layout #weatherBadge,
+  body.castle-bridge-layout #zAxisBadge,
+  body.castle-bridge-layout #btnForestAtmosphere{display:none!important}
+  body.castle-bridge-layout #stageViewport>div.absolute.top-2.left-2{
+    top:48px!important;left:10px!important;gap:4px!important;z-index:20;
+  }
+  body.castle-bridge-layout #castleBridgeQuestPanel{
+    width:min(68vw,236px);padding:7px 10px 8px;border-radius:6px;
+    background:linear-gradient(90deg,rgba(16,15,13,.84) 0%,rgba(22,20,16,.72) 82%,rgba(22,20,16,0) 100%);
+    border-left:2px solid #d4af6a;
+    box-shadow:0 4px 14px rgba(0,0,0,.45);
+    color:#f5e7c8;
+  }
+  body.castle-bridge-layout .cb-quest-header{
+    display:flex;align-items:center;gap:6px;padding-bottom:4px;margin-bottom:5px;
+    border-bottom:1px solid rgba(212,175,106,.45);
+    font-size:12px;font-weight:800;color:#fce8b8;letter-spacing:.3px;
+  }
+  body.castle-bridge-layout .cb-quest-diamond{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:14px;height:14px;transform:rotate(45deg);
+    background:linear-gradient(135deg,#f59e0b,#b45309);border:1px solid #fde68a;
+    color:#1c1917;font-size:9px;font-weight:900;line-height:1;
+  }
+  body.castle-bridge-layout .cb-quest-diamond>span{transform:rotate(-45deg);display:inline-block}
+  body.castle-bridge-layout .cb-quest-item{
+    display:flex;align-items:center;gap:5px;font-size:10.5px;line-height:1.35;
+    color:#e7dcc6;text-shadow:0 1px 3px rgba(0,0,0,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  body.castle-bridge-layout .cb-quest-box{color:#d6b472;font-size:11px;flex:none}
+  body.castle-bridge-layout #rpgStatusBadge{
+    max-width:min(66vw,236px);padding:3px 8px!important;background:rgba(18,17,14,.74)!important;
+    border:1px solid rgba(191,164,116,.42)!important;color:#ebd9b4!important;border-radius:4px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px!important;
+  }
+  body.castle-bridge-layout #forestExploreHint{
+    max-width:min(70vw,250px);max-height:36px;overflow:hidden;
+    padding:3px 8px!important;border-radius:4px;background:rgba(18,22,18,.72)!important;
+    border-color:rgba(191,164,116,.38)!important;color:#f3e2be!important;font-size:10px!important;
+  }
+  body.castle-bridge-layout #castleBridgeMinimap{
+    position:absolute;top:7px;right:10px;width:78px;height:78px;z-index:22;
+    border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle at 50% 50%,#262d28 0%,#181d1a 72%,#0f1210 100%);
+    border:2.5px solid #c5a05e;
+    box-shadow:0 0 0 2px rgba(28,22,15,.92),0 5px 16px rgba(0,0,0,.78),inset 0 0 12px rgba(0,0,0,.85);
+    overflow:hidden;
+  }
+  body.castle-bridge-layout #castleBridgeTouchRing{
+    position:absolute;left:22px;bottom:14px;width:88px;height:88px;z-index:8;
+    border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,rgba(38,33,26,.42) 0%,rgba(20,18,14,.56) 72%,rgba(12,10,8,.68) 100%);
+    border:2px solid rgba(198,164,104,.55);
+    box-shadow:0 4px 14px rgba(0,0,0,.55),inset 0 0 10px rgba(0,0,0,.6);
+  }
+  body.castle-bridge-layout #castleBridgeCommandDock{
+    display:flex;align-items:flex-end;gap:8px;
+    position:absolute;right:14px;bottom:8px;z-index:18;pointer-events:auto;
+  }
+  body.castle-bridge-layout .cb-dock-btn{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-width:44px;padding:3px 4px;background:transparent;border:none;color:#f3e3c2;
+    cursor:pointer;transition:transform .1s ease,filter .12s ease;
+  }
+  body.castle-bridge-layout .cb-dock-btn:active{transform:scale(.9);filter:brightness(1.25)}
+  body.castle-bridge-layout .cb-dock-icon{
+    display:flex;align-items:center;justify-content:center;
+    width:34px;height:34px;border-radius:50%;
+    background:radial-gradient(circle at 50% 35%,rgba(52,43,30,.92),rgba(22,18,13,.96));
+    border:1.5px solid #cda869;
+    box-shadow:0 3px 8px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,238,195,.3);
+    color:#f6deb0;font-size:15px;
+  }
+  body.castle-bridge-layout .cb-dock-label{
+    margin-top:2px;font-size:9.5px;font-weight:800;color:#efe0be;
+    text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.8);white-space:nowrap;
+  }
+  body.castle-bridge-layout #gestureHint{
+    display:none!important;
+  }
+  body.castle-bridge-layout #rpgOpenResults{top:auto!important;bottom:64px!important;right:14px!important;min-height:40px!important}
+  body.castle-bridge-layout #touchControls>div.hidden{display:none!important}
+  @media(max-width:520px){
+    body.castle-bridge-layout .cb-brand-sub{display:none}
+    body.castle-bridge-layout .cb-brand-title{font-size:14px}
+    body.castle-bridge-layout .castle-bridge-resource-pill{gap:6px;padding:3px 8px;font-size:10.5px}
+    body.castle-bridge-layout #visualSettingsToggle{margin-right:64px;min-width:44px;min-height:44px}
+    body.castle-bridge-layout #castleBridgeMinimap{width:56px;height:56px;top:6px;right:6px}
+    body.castle-bridge-layout #castleBridgeQuestPanel{width:min(64vw,205px);padding:5px 8px}
+    body.castle-bridge-layout .cb-quest-header{font-size:11px;margin-bottom:3px;padding-bottom:2px}
+    body.castle-bridge-layout .cb-quest-item{font-size:9.5px}
+    body.castle-bridge-layout #castleBridgeTouchRing{width:64px;height:64px;left:10px;bottom:10px}
+    body.castle-bridge-layout #castleBridgeCommandDock{right:6px;bottom:6px;gap:3px}
+    body.castle-bridge-layout .cb-dock-btn{min-width:38px;padding:2px}
+    body.castle-bridge-layout .cb-dock-icon{width:28px;height:28px;font-size:13px}
+    body.castle-bridge-layout .cb-dock-label{font-size:8.5px}
+  }
+  @media(max-width:380px){
+    body.castle-bridge-layout .cb-res-bag{display:none}
+  }
 </style>
 </head>
 <body class="flex flex-col w-full h-full bg-slate-950 text-white overflow-hidden" data-combat-origin="gemini-original-2_5d" data-combat-experiment="fantasy-reskin">
 
   <!-- 原作のボタン配置・タイミング・攻撃権トークン・相棒AI・コンボを保持した比較実験。 -->
   <header class="flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5 bg-slate-900/95 border-b border-amber-500/40 z-20 shrink-0">
+    <span class="castle-bridge-brand" aria-hidden="true">
+      <span class="cb-brand-title">Crownless</span>
+      <span class="cb-brand-sub">― 渇きの底 ―</span>
+    </span>
+    <div class="castle-bridge-only castle-bridge-resource-pill" aria-hidden="true">
+      <span class="cb-res-item cb-res-coin"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" fill="#d99b26" stroke="#fde68a" stroke-width="1.2"/><circle cx="8" cy="8" r="4" stroke="#fef3c7" stroke-width=".8" stroke-dasharray="2 1.5"/></svg> <span id="cbCoinText">1,050</span> <span class="text-[10px]">枚</span></span>
+      <span class="cb-res-item cb-res-crystal"><svg width="12" height="13" viewBox="0 0 14 16" fill="none"><polygon points="7,1 13,6 7,15 1,6" fill="#93c5fd" stroke="#e0e7ff" stroke-width="1"/><polygon points="7,1 10,6 7,15 4,6" fill="#bfdbfe" opacity=".6"/></svg> <span id="cbHpText">140</span></span>
+      <span class="cb-res-item cb-res-bag"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M5.5 4.5C5.5 3.2 6.5 2.2 8 2.2C9.5 2.2 10.5 3.2 10.5 4.5" stroke="#e7cba0" stroke-width="1.3"/><path d="M3.5 6C3.5 4.8 4.5 4.2 8 4.2C11.5 4.2 12.5 4.8 12.5 6L13.2 12.5C13.3 13.4 12.5 14 11.5 14H4.5C3.5 14 2.7 13.4 2.8 12.5L3.5 6Z" fill="#b68f56" stroke="#f3e2be" stroke-width="1.1"/></svg> <span id="cbBagText">119</span></span>
+    </div>
     <!-- 左：旅人＆従者HP・闘志（義憤）ゲージ・所持金・脅威度 -->
     <div class="flex flex-wrap items-center gap-1.5 sm:gap-2.5 text-xs">
       <div class="flex items-center gap-1.5 bg-slate-800/95 px-2 py-1 rounded-md border border-sky-400/40">
@@ -119,6 +305,7 @@
         🔊 音ON
       </button>
     </div>
+    <button id="visualSettingsToggle" type="button" aria-label="比較版の設定を開く" aria-expanded="false">☰</button>
   </header>
 
   <!-- ステータス＆原作手触り維持ガイドバー -->
@@ -141,6 +328,20 @@
 
       <!-- ゲーム画面内の軽量フローティング通知（Z軸ライン一致＆天候インジケーター） -->
       <div class="absolute top-2 left-2 flex flex-col gap-1 pointer-events-none">
+        <div id="castleBridgeQuestPanel" class="castle-bridge-only" aria-hidden="true">
+          <div class="cb-quest-header">
+            <span class="cb-quest-diamond"><span>!</span></span>
+            <span>霧晴れの古城へ</span>
+          </div>
+          <div class="cb-quest-item">
+            <span class="cb-quest-box" id="cbQuestBoxBridge">☐</span>
+            <span>石橋を渡り、古城の門へ向かう</span>
+          </div>
+          <div class="cb-quest-item">
+            <span class="cb-quest-box" id="cbQuestBoxTraces">☐</span>
+            <span>未帰還の隊の痕跡を調べる (<span id="cbQuestTracesCount">0</span>/3)</span>
+          </div>
+        </div>
         <div id="rpgSaveWarning" class="hidden rounded border border-rose-400 bg-rose-950/95 px-2 py-1 max-w-60 text-[10px] text-rose-100 font-bold" role="alert"></div>
         <div id="weatherBadge" class="px-2 py-0.5 rounded bg-slate-900/85 border border-amber-400/40 text-amber-200 text-[10px] font-bold">
           🌅 刻限：茜色の古街道（第1陣）
@@ -152,12 +353,93 @@
           🎯 Z軸（奥行き）ロックオン中！攻撃が当たります
         </div>
         <div id="forestExploreHint" class="max-w-56 px-2 py-1 rounded bg-emerald-950/80 border border-emerald-500/40 text-emerald-100 text-[10px] font-bold" role="status">
-          🌲 獣の痕跡や古い祠へ近づき、地点そのものをタップして調べよう
+          🌲 森の音や足元の違和感を探そう。気になる地点は直接タップ
+        </div>
+      </div>
+      <div id="forestShrineChoice" class="hidden absolute inset-0 z-30 bg-slate-950/60 pointer-events-auto" role="dialog" aria-modal="true" aria-label="苔むす祠の選択">
+        <div class="forest-choice-sheet absolute inset-x-3 bottom-3 rounded-xl border border-emerald-300 bg-emerald-950/95 p-3 text-emerald-50 shadow-xl">
+        <p class="mb-2 text-sm font-bold">🍃 苔むす祠：この遠征では一度だけ</p>
+        <p id="forestShrineStakes" class="mb-2 text-xs text-amber-100" role="status"></p>
+        <div class="flex flex-col gap-2">
+          <button id="forestShrineMaterial" type="button" class="min-h-11 rounded-lg bg-amber-700 px-3 text-sm font-bold">牙を探す（未帰還素材 +1・回復なし）</button>
+          <button id="forestShrineRisk" type="button" class="min-h-11 rounded-lg bg-orange-800 px-3 text-sm font-bold disabled:opacity-50">奥まで探る（HP -12・未帰還素材 +2）</button>
+          <button id="forestShrineHeal" type="button" class="min-h-11 rounded-lg bg-emerald-700 px-3 text-sm font-bold disabled:opacity-50">傷を癒やす（最大 HP +35・素材なし）</button>
+          <button id="forestShrineCancel" type="button" class="min-h-11 rounded-lg border border-emerald-300 px-3 text-sm">今は調べない</button>
+        </div>
+        </div>
+      </div>
+      <div id="forestGateChoice" class="hidden absolute inset-0 z-30 bg-slate-950/60 pointer-events-auto" role="dialog" aria-modal="true" aria-label="石門の選択">
+        <div class="forest-choice-sheet absolute inset-x-3 bottom-3 rounded-xl border border-emerald-300 bg-emerald-950/95 p-3 text-emerald-50 shadow-xl">
+          <p id="forestGateTitle" class="mb-2 text-sm font-bold">🌿 茨の石門：薬草・素材・観察から一度だけ</p>
+          <p id="forestGateStakes" class="mb-2 text-xs text-amber-100" role="status"></p>
+          <div class="flex flex-col gap-2">
+            <button id="forestGateCautious" type="button" class="min-h-11 rounded-lg bg-amber-800 px-3 text-sm font-bold disabled:opacity-50">慎重に牙を拾う（HP -3・未帰還素材 +1・回復なし）</button>
+            <button id="forestGateScout" type="button" class="min-h-11 rounded-lg bg-sky-800 px-3 text-sm font-bold disabled:opacity-50">茨の動きを観察（負傷なし・素材なし・先手猶予 +0.6秒・後の深い調査で負傷 -1）</button>
+            <button id="forestGateMaterial" type="button" class="min-h-11 rounded-lg bg-amber-700 px-3 text-sm font-bold">牙を拾う（HP -8・未帰還素材 +2・回復なし）</button>
+            <button id="forestGateHeal" type="button" class="min-h-11 rounded-lg bg-emerald-700 px-3 text-sm font-bold disabled:opacity-50">薬草で癒やす（最大 HP +45・素材なし）</button>
+            <button id="forestGateCancel" type="button" class="min-h-11 rounded-lg border border-emerald-300 px-3 text-sm">今は調べない</button>
+          </div>
         </div>
       </div>
       <button id="rpgOpenResults" type="button" class="hidden absolute top-2 right-2 z-20 min-h-11 px-3 rounded-lg bg-emerald-900/95 border border-emerald-300 text-amber-50 text-xs font-black shadow-lg">
         🏕 生還 / さらに奥へ
       </button>
+      <div id="castleBridgeMinimap" class="castle-bridge-only" aria-hidden="true">
+        <svg viewBox="0 0 80 80" class="w-full h-full">
+          <defs>
+            <radialGradient id="cbMapBg" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#2c352f"/>
+              <stop offset="70%" stop-color="#1a201c"/>
+              <stop offset="100%" stop-color="#0d100e"/>
+            </radialGradient>
+          </defs>
+          <circle cx="40" cy="40" r="38" fill="url(#cbMapBg)"/>
+          <path d="M44 4 C42 24, 41 44, 37 76" stroke="#2f4a52" stroke-width="7" fill="none" opacity="0.72"/>
+          <path d="M12 60 C24 54, 34 47, 44 42 C53 37, 61 30, 68 22" stroke="#7d7057" stroke-width="8" stroke-linecap="round" fill="none"/>
+          <path d="M35 47 L52 38" stroke="#b5a382" stroke-width="6" stroke-linecap="round"/>
+          <g transform="translate(60, 18)">
+            <rect x="-6" y="-5" width="12" height="10" rx="1.5" fill="#231f1a" stroke="#e4c88c" stroke-width="1.3"/>
+            <path d="M-7 -4 L0 -9 L7 -4" fill="#3a3126" stroke="#e4c88c" stroke-width="1.3"/>
+            <rect x="-2" y="-1" width="4" height="6" fill="#e4c88c"/>
+          </g>
+          <g id="cbMinimapPlayer" transform="translate(26, 52)">
+            <polygon points="0,-6 2.2,-2.2 6,0 2.2,2.2 0,6 -2.2,2.2 -6,0 -2.2,-2.2" fill="#facc15" stroke="#451a03" stroke-width="1"/>
+          </g>
+          <circle cx="40" cy="40" r="37" fill="none" stroke="rgba(235, 204, 140, 0.35)" stroke-width="1"/>
+        </svg>
+      </div>
+      <div id="castleBridgeTouchRing" class="castle-bridge-only" aria-hidden="true">
+        <svg viewBox="0 0 90 90" class="w-full h-full">
+          <circle cx="45" cy="45" r="41" fill="none" stroke="rgba(214, 181, 118, 0.42)" stroke-width="1.5"/>
+          <circle cx="45" cy="45" r="18" fill="rgba(54, 46, 35, 0.68)" stroke="rgba(214, 181, 118, 0.65)" stroke-width="1.8"/>
+          <polygon points="45,10 49,17 41,17" fill="rgba(226, 195, 134, 0.72)"/>
+          <polygon points="45,80 49,73 41,73" fill="rgba(226, 195, 134, 0.72)"/>
+          <polygon points="10,45 17,41 17,49" fill="rgba(226, 195, 134, 0.72)"/>
+          <polygon points="80,45 73,41 73,49" fill="rgba(226, 195, 134, 0.72)"/>
+        </svg>
+      </div>
+      <div id="castleBridgeCommandDock" class="castle-bridge-only" role="toolbar" aria-label="探索コマンド">
+        <button type="button" class="cb-dock-btn" data-cb-cmd="menu">
+          <span class="cb-dock-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none"><path d="M7 5.5C7 3.8 8.2 2.8 10 2.8C11.8 2.8 13 3.8 13 5.5" stroke="#f6deb0" stroke-width="1.5"/><path d="M4.5 7C4.5 5.6 6.2 5 10 5C13.8 5 15.5 5.6 15.5 7L16.4 15.2C16.5 16.3 15.5 17.2 14.2 17.2H5.8C4.5 17.2 3.5 16.3 3.6 15.2L4.5 7Z" fill="#d9be8b" stroke="#5c4322" stroke-width="1.1"/><path d="M7.5 9.5H12.5" stroke="#5c4322" stroke-width="1.3" stroke-linecap="round"/></svg></span>
+          <span class="cb-dock-label">メニュー</span>
+        </button>
+        <button type="button" class="cb-dock-btn" data-cb-cmd="party">
+          <span class="cb-dock-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="6.2" r="2.6" fill="#e8cfa0"/><path d="M5.5 15.8C5.5 12.8 7.4 11 10 11C12.6 11 14.5 12.8 14.5 15.8" fill="#d9be8b"/><circle cx="5.2" cy="7.5" r="2" fill="#cbb07e"/><path d="M2 15.5C2 13.2 3.3 11.8 5.2 11.8" stroke="#cbb07e" stroke-width="1.6" stroke-linecap="round"/><circle cx="14.8" cy="7.5" r="2" fill="#cbb07e"/><path d="M18 15.5C18 13.2 16.7 11.8 14.8 11.8" stroke="#cbb07e" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+          <span class="cb-dock-label">編成</span>
+        </button>
+        <button type="button" class="cb-dock-btn" data-cb-cmd="craft">
+          <span class="cb-dock-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none"><path d="M4 8.5H16L14.2 12H5.8L4 8.5Z" fill="#e2c794"/><path d="M7.5 12H12.5L13.5 16H6.5L7.5 12Z" fill="#c7ab78"/><path d="M5 5.5L8.5 3.5L10 5L6.5 7L5 5.5Z" fill="#f3dfb6"/><line x1="9" y1="5" x2="13.5" y2="8" stroke="#f3dfb6" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+          <span class="cb-dock-label">クラフト</span>
+        </button>
+        <button type="button" class="cb-dock-btn" data-cb-cmd="codex">
+          <span class="cb-dock-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none"><path d="M3.5 5.2C5.5 4.4 8 4.6 10 5.6C12 4.6 14.5 4.4 16.5 5.2V15.2C14.5 14.4 12 14.6 10 15.6C8 14.6 5.5 14.4 3.5 15.2V5.2Z" fill="#e2c794" stroke="#5c4322" stroke-width="1"/><line x1="10" y1="5.6" x2="10" y2="15.6" stroke="#5c4322" stroke-width="1.2"/></svg></span>
+          <span class="cb-dock-label">手帳</span>
+        </button>
+        <button type="button" class="cb-dock-btn" data-cb-cmd="map">
+          <span class="cb-dock-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none"><polygon points="3.5,5.5 8,4 12,5.8 16.5,4.2 16.5,14.5 12,16 8,14.2 3.5,15.8" fill="#e2c794" stroke="#5c4322" stroke-width="1"/><line x1="8" y1="4" x2="8" y2="14.2" stroke="#5c4322" stroke-width="1"/><line x1="12" y1="5.8" x2="12" y2="16" stroke="#5c4322" stroke-width="1"/></svg></span>
+          <span class="cb-dock-label">マップ</span>
+        </button>
+      </div>
     </div>
 
     <!-- 枠なしフルスクリーン・オーバーレイ（左側コントローラーエリア枠は完全非表示、タッチ中のみスティック出現） -->
@@ -246,8 +528,11 @@
         <div class="grid gap-2">
           <button id="rpgKeepExploring" class="hidden min-h-12 bg-sky-900 border border-sky-500 rounded-lg font-bold text-sm p-2" type="button">🌲 森の探索を続ける</button>
           <button id="rpgReturn" class="hidden min-h-12 bg-emerald-700 border border-emerald-400 rounded-lg font-black text-sm p-2" type="button">🏕 生還して素材を確保</button>
+          <button id="rpgFieldMedicine" class="hidden min-h-12 bg-teal-800 border border-teal-400 rounded-lg font-bold text-sm p-2" type="button">🌿 牙1個を薬にして回復・さらに奥へ</button>
+          <button id="rpgLurePatrol" class="hidden min-h-12 bg-indigo-900 border border-indigo-400 rounded-lg font-bold text-sm p-2" type="button">🪤 牙1個で敵を誘導（次の陣は2体）</button>
           <button id="rpgPush" class="hidden min-h-12 bg-rose-900 border border-rose-500 rounded-lg font-bold text-sm p-2" type="button">⚔ さらに奥へ（敗北時は素材を失う）</button>
           <button id="rpgForge" class="hidden min-h-12 bg-amber-600 border border-amber-300 rounded-lg font-black text-slate-950 text-sm p-2" type="button">⚒ 鍛冶で風裂きの剣を製作</button>
+          <button id="rpgTemper" class="hidden min-h-12 bg-amber-700 border border-amber-300 rounded-lg font-black text-amber-50 text-sm p-2" type="button">⚒ 牙で剣を研ぎ直す（攻撃+4）</button>
           <button id="rpgDepart" class="hidden min-h-12 bg-sky-700 border border-sky-400 rounded-lg font-black text-sm p-2" type="button">🗺 もう一度、森へ遠征</button>
           <button id="rpgBackToMap" class="hidden min-h-12 bg-slate-700 border border-slate-500 rounded-lg font-bold text-sm p-2" type="button">← 発見した森の地図へ戻る</button>
         </div>
@@ -282,6 +567,7 @@
 <script src="src/gemini-hit-recovery.js"></script>
 <script src="src/gemini-forest-discoveries.js"></script>
 <script src="src/pixel-forest.js"></script>
+<script src="src/castle-bridge-field.js"></script>
 <script src="src/pixel-forest-effects.js"></script>
 <script src="src/pixel-actors.js"></script>
 <script src="src/compact-hero-preview.js"></script>
@@ -431,6 +717,9 @@
   };
 
   function getGroundHeightAt(x, z) {
+    if (castleBridgePreview && window.CrownlessCastleBridge) {
+      return window.CrownlessCastleBridge.defaultHeightAt(x, z);
+    }
     if (z >= WORLD.bridgeMinZ && z <= WORLD.bridgeMaxZ && x >= WORLD.bridgeMinX && x <= WORLD.bridgeMaxX) {
       const center = (WORLD.bridgeMinX + WORLD.bridgeMaxX) * 0.5;
       const halfSpan = (WORLD.bridgeMaxX - WORLD.bridgeMinX) * 0.5;
@@ -519,6 +808,7 @@
     tokenManager: new BattleTokenManager(2),
     fighters: [],
     forestFinds: new Set(),
+    forestCuePulsed: new Set(),
     items: [],
     popups: [],
     hitSparks: [],
@@ -541,6 +831,9 @@
   let actionKey = null;
   let actionPreviousRaw = null;
   let actionSaveBlocked = false;
+  // A living return or smithing action can succeed in-session even if persistence fails.
+  // Do not celebrate that result as durable in the camp title.
+  let lastCampSaveSucceeded = null;
   function actionSaveError(message) {
     actionSaveBlocked = true;
     const warning = document.getElementById('rpgSaveWarning');
@@ -640,6 +933,7 @@
   function initStage() {
     state.fighters = [];
     state.forestFinds = new Set();
+    state.forestCuePulsed.clear();
     state.items = [];
     state.popups = [];
     state.sakuraPetals = [];
@@ -648,12 +942,12 @@
     ginji = new Fighter({
       name: '旅人',
       team: 0,
-      x: 210,
-      z: 310,
+      x: castleBridgePreview ? 285 : 210,
+      z: castleBridgePreview ? 276 : 310,
       facing: 1,
       maxHp: 140,
-      punchPower: 15,
-      kickPower: 17,
+      punchPower: 15 + (rpg.tempered ? 4 : 0),
+      kickPower: 17 + (rpg.tempered ? 4 : 0),
       speed: 172,
       kimonoColor: '#586a83',
       obiColor: '#d8b66e',
@@ -663,8 +957,8 @@
     sasuke = new Fighter({
       name: '従者',
       team: 0,
-      x: 155,
-      z: 345,
+      x: castleBridgePreview ? 232 : 155,
+      z: castleBridgePreview ? 282 : 345,
       facing: 1,
       maxHp: 130,
       punchPower: 14,
@@ -675,42 +969,73 @@
       headbandColor: '#97af8e'
     });
 
+    if (castleBridgePreview) {
+      state.vanguard = {
+        x: 180,
+        z: 288,
+        y: getGroundHeightAt(180, 288),
+        facing: 1,
+        state: 'IDLE',
+        animTime: 0.8
+      };
+      state.bridgeCrossed = false;
+      if (state.waveCount === 1 && state.moneyMon === 600) state.moneyMon = 1050;
+    }
+
     state.fighters.push(ginji, sasuke);
-    spawnEnemyWave(1);
+    // Saved camp has no active battle until the player deliberately departs.
+    if (rpg.phase !== 'camp') spawnEnemyWave(1);
 
     // No found finished weapon: the stronger sword is crafted by the smith after a safe return.
-    spawnItem('stone', 480, 290, 50);
-    spawnItem('dango', 260, 255, 20, 45);
+    if (castleBridgePreview) {
+      spawnItem('stone', 775, 282, 20);
+      spawnItem('dango', 835, 275, 16, 45);
+    } else {
+      spawnItem('stone', 480, 290, 50);
+      spawnItem('dango', 260, 255, 20, 45);
+    }
+    if (castleBridgePreview && ginji) {
+      state.cameraX = Math.max(0, Math.min(WORLD.maxX - virtualW + 40, ginji.x - virtualW * 0.38));
+    }
     updateUI();
   }
 
-  function spawnEnemyWave(waveNum) {
+  function spawnEnemyWave(waveNum, count=3, shrineGuardian=false) {
     const baseNames = ['苔牙ゴブリン', '灰羽ゴブリン', '石肌ゴブリン', '影走りゴブリン', '黒鉄のオーク'];
     const colors = ['#5e7847', '#67734b', '#6b7157', '#3e6d60', '#695246'];
-    const count = 3;
     state.wantedLevel = Math.min(3, 1 + Math.floor((waveNum - 1) / 2));
 
     for (let i = 0; i < count; i++) {
       const idx = (waveNum + i) % baseNames.length;
-      const isBoss = idx === 4;
-      const ex = Math.min(WORLD.maxX - 40, Math.max(360, (ginji ? ginji.x : 220) + 190 + i * 90));
-      const ez = 245 + (i * 55) % 140;
+      const isBoss = shrineGuardian || idx === 4;
+      const gatehouseGuard = Boolean(castleBridgePreview && !shrineGuardian && waveNum === 1);
+      const ex = shrineGuardian
+        ? Math.min(WORLD.maxX - 40, Math.max(WORLD.minX + 40, ginji.x + window.CrownlessForestDiscoveries.guardianApproachDistance(state.forestFinds)))
+        : gatehouseGuard
+        ? (890 + i * 28)
+        : Math.min(WORLD.maxX - 40, Math.max(360, (ginji ? ginji.x : 220) + 190 + i * 90));
+      const ez = shrineGuardian ? ginji.z : gatehouseGuard ? (264 + (i * 14) % 34) : 245 + (i * 55) % 140;
       const enemy = new Fighter({
-        name: baseNames[idx],
+        name: shrineGuardian ? '苔祠の番人' : baseNames[idx],
         team: 1,
         x: ex,
         z: ez,
         facing: -1,
-        maxHp: isBoss ? 155 : 95,
-        punchPower: isBoss ? 15 : 9,
-        kickPower: isBoss ? 17 : 11,
-        speed: isBoss ? 134 : 116,
-        kimonoColor: colors[idx],
+        maxHp: shrineGuardian ? 180 : isBoss ? 155 : 95,
+        punchPower: shrineGuardian ? 16 : isBoss ? 15 : 9,
+        kickPower: shrineGuardian ? 18 : isBoss ? 17 : 11,
+        speed: shrineGuardian ? 145 : isBoss ? 134 : 116,
+        kimonoColor: shrineGuardian ? '#526c54' : colors[idx],
         obiColor: '#fbbf24',
         isBoss
       });
+      if (gatehouseGuard) enemy.gatehousePost = true;
+      // Lock eligibility to tracks read BEFORE the guardian was summoned.
+      // The earned first-strike warning starts only when the threat gets close.
+      if (shrineGuardian) enemy.scoutOpeningSeconds=
+        window.CrownlessForestDiscoveries.guardianOpeningSeconds(state.forestFinds);
       // 脅威度が上がると屋根上から奇襲降下してくる演出！
-      if (waveNum >= 2 && i === count - 1) {
+      if (!shrineGuardian && waveNum >= 2 && i === count - 1) {
         enemy.y = 180;
         spawnPopup('屋根上から刺客奇襲！', ex, ez, 120, '#c084fc');
       }
@@ -726,7 +1051,9 @@
     const wBadge = document.getElementById('weatherBadge');
     if (wBadge) wBadge.textContent = `${wLabel}（第${waveNum}陣）`;
 
-    spawnPopup(`第${waveNum}陣 推参！`, (ginji ? ginji.x : 300) + 110, 290, 60, '#f87171');
+    if (!(castleBridgePreview && waveNum === 1 && !shrineGuardian)) {
+      spawnPopup(`第${waveNum}陣 推参！`, (ginji ? ginji.x : 300) + 110, 290, 60, '#f87171');
+    }
     updateUI();
   }
 
@@ -925,7 +1252,7 @@
     releaseGestureHold();
     if (!p.held) {
       const action=window.CrownlessCombatGesture.resolve(event.clientX-p.x,event.clientY-p.y);
-      if (action==='punch' && tryTapForestSite(event.clientX,event.clientY,true)) return;
+      if (action==='punch' && tryTapForestSite(event.clientX,event.clientY,false)) return;
       fireGesture(action);
     }
   });
@@ -1136,10 +1463,19 @@
     return null;
   }
 
+  // The shrine guardian must regain its footing after a throw: repeated
+  // grabs during hitstun made the optional risk nearly free. Ordinary enemies
+  // keep their existing grapple behavior.
+  function canGrabEnemy(f, other) {
+    if (!f || !other || other.team === f.team || other.state === 'DEAD') return false;
+    return !(other.name === '苔祠の番人' &&
+      (other.state === 'HURT' || other.state === 'DOWN'));
+  }
+
   function findNearbyGrabbableEnemy(f) {
     if (!f) return null;
     for (const other of state.fighters) {
-      if (other.team === f.team || other.state === 'DEAD') continue;
+      if (!canGrabEnemy(f, other)) continue;
       if (Math.abs(other.x - f.x) < 48 && Math.abs(other.z - f.z) < 24) return other;
     }
     return null;
@@ -1324,6 +1660,28 @@
       return out;
     }
 
+    // Keep the ally active while the player stays far away, but let a
+    // nearby scouted threat recover long enough to be heard from behind.
+    // Once the hero turns, normal support resumes until the armed strike
+    // window, when the ally yields the earned first hit again.
+    const scoutedGuardian=state.fighters.find(f=>
+      f.team===1 && f.name==='苔祠の番人' && f.state!=='DEAD');
+    const guardianNow=performance.now()/1000;
+    if (scoutedGuardian && !['HURT','DOWN','GRAB'].includes(ginji.state) &&
+        (window.CrownlessForestDiscoveries.companionYieldsGuardianOpening(
+          scoutedGuardian,guardianNow) ||
+         window.CrownlessForestDiscoveries.companionYieldsGuardianRecovery(
+          ginji,scoutedGuardian,guardianNow) ||
+         window.CrownlessForestDiscoveries.companionYieldsGuardianFootsteps(
+          ginji,scoutedGuardian,state.forestFinds,selfFighter) ||
+         // A companion hit must not cancel the clearly telegraphed lunge
+         // or steal the player's brief earned dodge-counter opportunity.
+         (scoutedGuardian.guardianTellUntil>guardianNow &&
+           scoutedGuardian.guardianTellTargetId===ginji.id) ||
+         (scoutedGuardian.guardianCounterUntil>guardianNow &&
+           !scoutedGuardian.guardianCounterClaimed &&
+           scoutedGuardian.guardianCounterTargetId===ginji.id))) return out;
+
     for (const item of state.items) {
       if (item.thrownTeam !== -1) continue;
       if (item.type === 'coin' || (!selfFighter.heldWeapon && (item.type === 'katana' || item.type === 'stone'))) {
@@ -1341,14 +1699,17 @@
       }
     }
 
-    const enemies = state.fighters.filter(f => f.team === 1 && f.state !== 'DEAD');
+    const enemies = state.fighters.filter(f => f.team === 1 && f.state !== 'DEAD' && (!castleBridgePreview || !f.gatehousePost || Math.abs(f.x - ginji.x) < 175 || ginji.x >= 700));
     if (enemies.length === 0) {
-      const idleX = ginji.x - ginji.facing * 52;
-      const idleZ = ginji.z + 24;
-      if (Math.hypot(idleX - selfFighter.x, idleZ - selfFighter.z) > 28) {
+      const idleX = ginji.x - ginji.facing * (castleBridgePreview ? 53 : 52);
+      const idleZ = castleBridgePreview ? Math.min(300, ginji.z + 6) : ginji.z + 24;
+      const tol = castleBridgePreview ? 6 : 28;
+      if (Math.hypot(idleX - selfFighter.x, idleZ - selfFighter.z) > tol) {
         const ang = Math.atan2(idleZ - selfFighter.z, idleX - selfFighter.x);
         out.moveX = Math.cos(ang);
         out.moveZ = Math.sin(ang);
+      } else if (castleBridgePreview) {
+        selfFighter.facing = ginji.facing;
       }
       return out;
     }
@@ -1390,12 +1751,16 @@
     const slotZ = bestTarget.z;
     if (Math.abs(dx) < 52 && Math.abs(dz) < 20) {
       selfFighter.facing = dx >= 0 ? 1 : -1;
-      if (state.unlockedSkills.has('kazaguruma') && Math.random() < 0.04) {
+      // An optional guardian must survive long enough for the player to
+      // react to earned scouting. The ally supports rather than stun-locks
+      // and defeats this encounter alone; ordinary enemies are unchanged.
+      const assistPace=bestTarget.name==='苔祠の番人'?0.18:1;
+      if (state.unlockedSkills.has('kazaguruma') && Math.random() < 0.04*assistPace) {
         out.jump = true;
         out.kick = true;
-      } else if (Math.random() < 0.15) {
+      } else if (Math.random() < 0.15*assistPace) {
         out.punch = true;
-      } else if (Math.random() < 0.08) {
+      } else if (Math.random() < 0.08*assistPace) {
         out.kick = true;
       }
     } else {
@@ -1409,6 +1774,14 @@
 
   function sampleEnemyAI(enemy, nowSec) {
     const out = { moveX: 0, moveZ: 0, run: false, punch: false, kick: false, jump: false, grab: false };
+    if (castleBridgePreview && enemy.gatehousePost) {
+      if (ginji && (ginji.x >= 700 || Math.abs(enemy.x - ginji.x) < 150 || enemy.hp < enemy.maxHp)) {
+        enemy.gatehousePost = false;
+      } else {
+        enemy.facing = -1;
+        return out;
+      }
+    }
     const heroes = state.fighters.filter(f => f.team === 0 && f.state !== 'DEAD');
     if (heroes.length === 0) return out;
 
@@ -1422,9 +1795,64 @@
       }
     }
 
+    // The shrine guardian pursues the adventurer who chose the risk.
+    // Ordinary foes still choose the nearest living hero or companion.
+    if (window.CrownlessForestDiscoveries.guardianTargetsExplorer(enemy,ginji)) target=ginji;
     const dx = target.x - enemy.x;
     const dz = target.z - enemy.z;
+    // Put the earned scouting cue beside the actual threat, not only in the HUD.
+    // The one-shot arm prevents repeated popups on later attack cooldowns.
+    // The ally may reach the guardian first. Start the earned *player* strike
+    // window only when Ginji himself can close the remaining distance.
+    const scoutDistance=ginji && ginji.state!=='DEAD'
+      ? Math.hypot(ginji.x-enemy.x,ginji.z-enemy.z) : Infinity;
+    // Being close is not enough: an airborne/attacking hero cannot choose
+    // the earned strike yet, and a recovering guardian cannot receive it.
+    // Keep the warning available until both can actually engage in the lane.
+    const scoutInStrikeLane=window.CrownlessForestDiscoveries.guardianReadyForOpening(ginji,enemy);
+    if (window.CrownlessForestDiscoveries.armGuardianOpening(enemy,scoutDistance,nowSec,scoutInStrikeLane)) {
+      spawnPopup('👁 予兆を察知！攻撃+12か回避',enemy.x,enemy.z,enemy.y+65,'#fef08a');
+      // A distinct double pulse makes the brief earned opening perceptible
+      // without reading the HUD. Unsupported phones keep the visual cue.
+      sfx.haptic([20,45,20]);
+    }
     const hasToken = state.tokenManager.requestToken(enemy.id, nowSec, 1.3);
+    const guardianAttack=window.CrownlessForestDiscoveries.guardianStrikeTell(
+      enemy,nowSec,
+      hasToken && Math.abs(dx)<48 && Math.abs(dz)<20 && !['DOWN','JUMP'].includes(target.state),
+      hasToken && ['IDLE','WALK','RUN'].includes(enemy.state),
+      window.CrownlessHitRecovery.readyToStrike(enemy,nowSec),target.id,
+      !['DEAD','HURT','DOWN','GRAB'].includes(target.state),target===ginji);
+    if(guardianAttack==='start'){
+      enemy.scoutFirstHitYieldUntil=0; // the visible tell now protects the decision
+      // An ally-targeted tell or a locked attack cannot be answered by a hero jump.
+      const tellMessage=target!==ginji ? '⚠ 番人が仲間へ踏み込む！' :
+        ['ATTACK','SPECIAL'].includes(ginji.state) ? '⚠ 攻撃動作中！番人の踏み込みに注意' :
+        '⚠ 番人が踏み込む！跳ぶか離れよう';
+      spawnPopup(tellMessage,enemy.x,enemy.z,enemy.y+65,'#fbbf24');
+      sfx.haptic([25,35,25]);
+    }
+    if(guardianAttack==='start' || guardianAttack==='warning'){
+      enemy.facing=dx>=0?1:-1;
+      return out;
+    }
+    if(guardianAttack==='strike'){
+      enemy.facing=dx>=0?1:-1;
+      out.punch=true;
+      window.CrownlessHitRecovery.registerEnemyStrike(enemy,nowSec);
+      return out;
+    }
+    if(guardianAttack==='evaded'){
+      spawnPopup('🍃 番人が空振り！反撃+8の好機',enemy.x,enemy.z,enemy.y+65,'#6ee7b7');
+      sfx.haptic(15);
+    }
+    // A correctly dodged lunge leaves the guardian briefly off balance.
+    // Do not let it immediately chase the jumping hero out of counter range;
+    // the defender still has to land a real hit before the one-shot timer ends.
+    if(enemy.name==='苔祠の番人' && enemy.guardianCounterUntil>nowSec){
+      enemy.facing=dx>=0?1:-1;
+      return out;
+    }
 
     if (hasToken) {
       if (Math.abs(dx) < 48 && Math.abs(dz) < 20 && target.state !== 'DOWN') {
@@ -1432,7 +1860,8 @@
         // The original per-frame 12% attack lottery let two enemies chain
         // strikes faster than a hero could finish hitstun. Cool down only
         // successful attempts, retaining their random punch/kick choice.
-        if (window.CrownlessHitRecovery.readyToStrike(enemy, nowSec) &&
+        if (enemy.name!=='苔祠の番人' &&
+            window.CrownlessHitRecovery.readyToStrike(enemy, nowSec) &&
             (enemy.state === 'IDLE' || enemy.state === 'WALK' || enemy.state === 'RUN')) {
           if (Math.random() < 0.08) out.punch = true;
           else if (Math.random() < 0.04) out.kick = true;
@@ -1672,7 +2101,7 @@
         if (triggerDualTagArt()) return;
       }
       for (const other of state.fighters) {
-        if (other.team === f.team || other.state === 'DEAD') continue;
+        if (!canGrabEnemy(f, other)) continue;
         if (Math.abs(other.x - f.x) < 48 && Math.abs(other.z - f.z) < 24) {
           f.grabTarget = other;
           f.state = 'GRAB';
@@ -1717,8 +2146,50 @@
       const dz = Math.abs(target.z - attacker.z);
       const dy = Math.abs(target.y - attacker.y);
       if (dx >= -14 && dx <= reachX && dz <= 25 && dy <= 48) {
-        // An invulnerable recovering hero does not award a hit or hit spark.
-        if (!inflictDamage(target, finalDmg, attacker.facing * finalKnockback, kbY, kbY >= 170 || hitDowned)) continue;
+        // Tracks make the first close approach a choice: land an early blow
+        // for a small bonus, or use the warning to reposition instead.
+        // Use one instant for bonus and claim so an expiry-frame hit cannot
+        // earn +8 damage without the promised recovery opening.
+        const hitNowSec=performance.now()/1000;
+        const scoutBonus=attacker===ginji
+          ? window.CrownlessForestDiscoveries.guardianScoutStrikeBonus(target,hitNowSec) : 0;
+        const counterBonus=attacker===ginji
+          ? window.CrownlessForestDiscoveries.guardianCounterStrikeBonus(target,hitNowSec,attacker.id) : 0;
+        // A hit can claim the scouted opening and the dodge reward, but
+        // never spend either when the enemy rejects a hit during recovery.
+        if (!inflictDamage(target, finalDmg+scoutBonus+counterBonus, attacker.facing * finalKnockback, kbY, kbY >= 170 || hitDowned)) continue;
+        // Only a landed shrine-guardian lunge gets this distinct failure cue.
+        // A missed strike or an invulnerable defender must never be called a hit.
+        if (attacker.name==='苔祠の番人' && target===ginji) {
+          spawnPopup('⚠ 踏み込み直撃！次は跳んで避けよう',target.x,target.z,target.y+77,'#fbbf24');
+          sfx.haptic([35,25,35]);
+        }
+        if (counterBonus) {
+          // A scouted, landed counter earns one unsecured fang from this guardian.
+          // Unscouted dodges still grant the +8 tactical counter and recovery,
+          // but cannot farm infinite materials by prolonging the encounter.
+          const earnedCounter=window.CrownlessForestDiscoveries.claimGuardianCounter(
+            target,hitNowSec,attacker.id);
+          const earnedFang=earnedCounter &&
+            window.CrownlessForestDiscoveries.claimGuardianCounterFang(
+              target,()=>rpgRules.claimMaterial(rpg),state.forestFinds.has('traces'));
+          spawnPopup('🍃 反撃成功！+'+counterBonus+'｜番人がよろめく'+
+            (earnedFang?'／牙 +1（未帰還）':!state.forestFinds.has('traces')?'／痕跡未調査：牙の追加なし':''),
+            target.x,target.z,target.y+82,'#6ee7b7');
+          if(earnedFang) updateRpgStatus();
+        }
+        if (scoutBonus) {
+          target.scoutStrikeClaimed=true;
+          // Let the guardian recover to show its first lunge; do not make
+          // the companion wait forever if the hero retreats or never engages.
+          target.scoutFirstHitYieldUntil=performance.now()/1000+3.2;
+          // A landed strike should visibly pay off the optional thorn-gate detour.
+          // Do not claim this reward when the player only heard the warning.
+          const scoutHitMessage=target.scoutOpeningSeconds>1.8
+            ? '🌿 石門の観察が効いた！先手 +'
+            : '👁 先手成功！+';
+          spawnPopup(scoutHitMessage+scoutBonus,target.x,target.z,target.y+70,'#fef08a');
+        }
         spawnSpark((attacker.x + target.x) * 0.5, target.z, target.y + 24, state.kabukiBurstTimer > 0);
         if (attacker.team === 0) {
           addIki(7);
@@ -1761,7 +2232,7 @@
       spawnPopup(q, target.x, target.z, target.y + 58, '#fde047');
       if (target.team === 1) {
         if (rpgRules.claimMaterial(rpg)) {
-          spawnPopup('ゴブリンの牙 +1（未帰還）', target.x, target.z, target.y + 69, '#f4cf8f');
+          spawnPopup(target.name==='苔祠の番人' ? '番人を退けた！牙 +1（未帰還）' : 'ゴブリンの牙 +1（未帰還）', target.x, target.z, target.y + 69, '#f4cf8f');
           updateRpgStatus();
         }
         addIki(16);
@@ -1793,6 +2264,19 @@
       return true;
     }
 
+    // The guardian commits to its visible lunge even if the player mashes
+    // attacks. Damage and a killing blow still count; only nonlethal hitstun
+    // is ignored during the announced 0.65-second tell.
+    if (window.CrownlessForestDiscoveries.guardianKeepsTellOnHit(target,performance.now()/1000)) {
+      if (target.guardianWindupNoticeUntil!==target.guardianTellUntil) {
+        target.guardianWindupNoticeUntil=target.guardianTellUntil;
+        spawnPopup('⚠ 踏み込みは止まらない！次の回避に備えよう',
+          target.x,target.z,target.y+65,'#fbbf24');
+      }
+      updateUI();
+      return true;
+    }
+
     if (knockdown) {
       target.state = 'DOWN';
       target.stateTimer = window.CrownlessHitRecovery.knockdownTime(target);
@@ -1807,16 +2291,69 @@
     return true;
   }
 
+  // The gate's +1/+2 fangs are only worth an injury if they still advance
+  // a real smithing goal. Do not imply unlimited upgrades after tempering.
+  function forestGateTemperHint(run,rules) {
+    if (run.tempered) return '剣は研ぎ直し済み。牙の追加強化はまだない。';
+    const need=Math.max(0,rules.TEMPER_COST-run.banked-run.unbanked);
+    if (run.banked>=rules.TEMPER_COST) return '倉庫の牙だけで剣を研ぎ直せる。';
+    if (need===0) return '生還すれば剣の研ぎ直し素材が揃う（今は未帰還）。';
+    return '剣の研ぎ直しまで牙あと'+need+'個（+1なら残り'+Math.max(0,need-1)+
+      '、+2なら残り'+Math.max(0,need-2)+'）。';
+  }
+
+  // A bag that has not reached camp cannot yet pay the smith.
+  // The unarmed gate's one-fang choice can complete the *first* sword.
+  // Show that concrete payoff before choosing HP loss over healing; do not
+  // advertise the inaccessible two-fang option without a crafted sword.
+  function forestGateCraftHint(run,rules) {
+    if (run.crafted) return forestGateTemperHint(run,rules);
+    const need=Math.max(0,rules.COST-run.banked-run.unbanked);
+    if (run.banked>=rules.COST) return '倉庫の牙だけで鍛冶剣を作れる。';
+    if (need===0) return '生還すれば鍛冶剣の素材が揃う（今は未帰還）。';
+    if (need===1) return 'ここで牙を1個拾って生還すれば、鍛冶剣を作れる。';
+    return '鍛冶剣まで牙あと'+need+'個。ここで牙+1なら残り'+(need-1)+'個。';
+  }
+
+  function forestShrineCraftHint(run,rules) {
+    if (run.tempered) return '剣は研ぎ直し済み。牙の追加強化はまだない。';
+    const cost=run.crafted?rules.TEMPER_COST:rules.COST;
+    const need=Math.max(0,cost-run.banked-run.unbanked);
+    if (run.banked>=cost) return run.crafted
+      ? '倉庫の牙だけで剣を研ぎ直せる（攻撃+4）。'
+      : '倉庫の牙だけで鍛冶剣を作れる。';
+    if (need===0) return run.crafted
+      ? '生還すれば剣の研ぎ直し素材が揃う（攻撃+4／今は未帰還）。'
+      : '生還すれば鍛冶剣の素材が揃う（今は未帰還）。';
+    return (run.crafted?'剣の研ぎ直し':'鍛冶剣')+'まで牙あと'+need+
+      '個（+1なら残り'+Math.max(0,need-1)+'、+2なら残り'+Math.max(0,need-2)+'）。';
+  }
+
   function tryTapForestSite(clientX,clientY,allowNearby) {
-    if (!ginji || ginji.state==='DEAD' ||
-        !window.CrownlessForestDiscoveries.available(rpg.phase)) return false;
-    const site=window.CrownlessForestDiscoveries.spotAtTap(
-      {x:clientX,y:clientY},canvas.getBoundingClientRect(),{width:virtualW,height:VIRTUAL_H},
-      state.cameraX,getGroundHeightAt);
-    // The right-hand attack tap can still interact from anywhere on its
-    // half when near a clue. Direct taps work on either half of the scene.
+    if (!ginji || !window.CrownlessForestDiscoveries.available(rpg.phase)) return false;
+    const site=(typeof castleBridgePreview!=='undefined' && castleBridgePreview && pixelArt && castleBridgeArt)
+      ? castleBridgeArt.hitTestSite(
+        {x:clientX,y:clientY},canvas.getBoundingClientRect(),virtualW,
+        state.cameraX,getGroundHeightAt,window.CrownlessForestDiscoveries.spots)
+      : window.CrownlessForestDiscoveries.spotAtTap(
+        {x:clientX,y:clientY},canvas.getBoundingClientRect(),{width:virtualW,height:VIRTUAL_H},
+        state.cameraX,getGroundHeightAt);
+    // Only taps on a visible clue investigate it; ordinary attacks do not
+    // consume a one-time find simply because the player is nearby.
     if (!site && !allowNearby) return false;
-    const near=window.CrownlessForestDiscoveries.near(ginji,state.forestFinds);
+    // A real tap on a nearby unspent clue must not silently become a punch
+    // while the explorer is down. Give a generic recovery cue without
+    // revealing the clue's identity or consuming the one-time find.
+    if (!window.CrownlessForestDiscoveries.canInspect(ginji,rpg.phase)) {
+      if (site && !state.forestFinds.has(site.id) && ginji.state!=='DEAD' &&
+          Math.hypot(ginji.x-site.x,ginji.z-site.z)<window.CrownlessForestDiscoveries.RANGE) {
+        spawnPopup(['ATTACK','SPECIAL','JUMP'].includes(ginji.state)
+          ? '動作を終えてから調べよう' : '体勢を立て直してから調べよう',
+          ginji.x,ginji.z,ginji.y+48,'#fef08a');
+        return true;
+      }
+      return false;
+    }
     if (site) {
       if (state.forestFinds.has(site.id)) {
         spawnPopup('ここは調査済み',site.x,site.z,getGroundHeightAt(site.x,site.z)+65,'#cbd5e1');
@@ -1827,19 +2364,163 @@
         return true;
       }
     }
-    if (site || near) return tryExploreForest(ginji);
+    if (site?.id==='hollow' && state.forestFinds.has('traces')) {
+      const panel=document.getElementById('forestGateChoice');
+      const heal=document.getElementById('forestGateHeal');
+      const salvage=document.getElementById('forestGateMaterial');
+      const salvageCost=window.CrownlessForestDiscoveries.gateSalvageDamage('material',rpg.tempered);
+      const cautiousCost=window.CrownlessForestDiscoveries.gateSalvageDamage('cautious',rpg.tempered,rpg.crafted,state.forestFinds.has('shrine'));
+      const cautiousWound=cautiousCost===0?'負傷なし':'HP -'+cautiousCost;
+      const cautious=document.getElementById('forestGateCautious');
+      const scout=document.getElementById('forestGateScout');
+      // With a tempered sword, cautious salvage is wound-free and grants the
+      // same scouting benefit plus one fang. Do not offer a strictly worse
+      // zero-loot observation as another apparent decision.
+      const scoutOutclassed=rpg.crafted && rpg.tempered && cautiousCost===0;
+      scout.disabled=state.forestFinds.has('shrine') || scoutOutclassed;
+      // A route-order bonus that can no longer apply is not a dead-end phone choice.
+      scout.classList.toggle('hidden',scout.disabled);
+      document.getElementById('forestGateTitle').textContent=scout.disabled
+        ? '🌿 茨の石門：薬草か素材か、一度だけ'
+        : '🌿 茨の石門：薬草・素材・観察から一度だけ';
+      scout.textContent=state.forestFinds.has('shrine')
+        ? '茨の動きを観察（調査済みの危険には効果なし）'
+        : scoutOutclassed
+        ? '茨の動きを観察（無傷の回収なら牙も得られる）'
+        : '茨の動きを観察（負傷なし・素材なし・先手猶予 +0.6秒・後の深い調査で負傷 -1）';
+      const cautiousVerb=rpg.crafted?'慎重に牙を拾う':'素手で慎重に牙を拾う';
+      // Put the earned tactical payoff on the actual choice button, not only
+      // in the long phone stakes paragraph. Never promise it after shrine-first.
+      const cautiousPayoff=state.forestFinds.has('shrine')
+        ? (cautiousCost>0?'・祠で覚えた苔の筋で負傷 -2':'')
+        : '・先手猶予 +0.6秒'+(!rpg.tempered?'・後の深い調査で負傷 -1':'');
+      cautious.disabled=ginji.hp<cautiousCost+1;
+      cautious.textContent=cautious.disabled
+        ? cautiousVerb+'（'+cautiousWound+'・未帰還素材 +1／HP '+(cautiousCost+1)+'以上必要）'
+        : cautiousVerb+'（'+cautiousWound+' →残り'+Math.floor(ginji.hp-cautiousCost)+'・未帰還素材 +1'+cautiousPayoff+'）';
+      salvage.disabled=!rpg.crafted || ginji.hp<salvageCost+1;
+      salvage.textContent=!rpg.crafted ? '牙を拾う（鍛冶剣が必要）' : salvage.disabled
+        ? '牙を拾う（HP -'+salvageCost+'・未帰還素材 +2／HP '+(salvageCost+1)+'以上必要）'
+        : '牙を拾う（HP -'+salvageCost+' →残り'+Math.floor(ginji.hp-salvageCost)+'・未帰還素材 +2）';
+      const missing=Math.max(0,ginji.maxHp-ginji.hp);
+      heal.disabled=missing===0;
+      const gateHealAmount=Math.min(state.forestFinds.has('shrine')?55:45,missing);
+      const gateHealBonus=gateHealAmount-Math.min(45,missing);
+      heal.textContent=missing
+        ? '薬草で癒やす（HP +'+gateHealAmount+
+          (gateHealBonus>0?'・苔の手がかりで回復 +'+gateHealBonus:'')+'・素材なし）'
+        : '傷がないため回復不可';
+      document.getElementById('forestGateStakes').textContent=
+        '現在 HP '+Math.floor(ginji.hp)+'/'+ginji.maxHp+'、未帰還の牙 '+rpg.unbanked+
+        '個。'+forestGateCraftHint(rpg,rpgRules)+(!rpg.crafted?'強引な回収には鍛冶剣が必要。':'')+
+        (rpg.tempered?'研ぎ直した剣で負傷軽減。':'')+
+        // Button labels already show HP costs, fang counts and recovery. Keep
+        // the 360px decision sheet focused on stakes and the unique scouting payoff.
+        (!state.forestFinds.has('shrine') ? (rpg.crafted && rpg.tempered
+          ? '慎重な回収なら先手の猶予 +0.6秒（強引な回収・薬草なら効果なし）。'
+          : '観察か慎重な回収なら先手の猶予 +0.6秒（強引な回収・薬草なら効果なし）。観察は牙を持ち帰れない。') : '')+
+        '一度だけ選べる。素材は生還時だけ倉庫に残り、敗北すると失う。';
+      // Restore the layout box before resetting scroll: scrollTop writes to a
+      // display:none sheet can be ignored by the browser.
+      panel.classList.remove('hidden');
+      panel.querySelector('.forest-choice-sheet').scrollTop=0;
+      return true;
+    }
+    if (site?.id==='shrine') {
+      const panel=document.getElementById('forestShrineChoice');
+      const heal=document.getElementById('forestShrineHeal');
+      const missing=Math.max(0,ginji.maxHp-ginji.hp);
+      heal.disabled=missing===0;
+      const risk=document.getElementById('forestShrineRisk');
+      const riskCost=window.CrownlessForestDiscoveries.shrineRiskDamage(state.forestFinds,rpg.crafted,rpg.tempered);
+      const riskLoot=window.CrownlessForestDiscoveries.shrineRiskMaterials(state.forestFinds);
+      // Preserve the earned extra-fang surprise until the deep search resolves.
+      // The minimum reward and actual HP/fight stakes remain explicit before choice.
+      const riskLootPreview=riskLoot>2?'2以上':String(riskLoot);
+      risk.disabled=ginji.hp<riskCost+1 || rpg.phase!=='return';
+      risk.textContent=rpg.phase!=='return'?'奥まで探る（魔物を倒してから／奥に気配がある｜HP -'+riskCost+'・未帰還素材 +'+riskLootPreview+'／追加戦闘）':
+        risk.disabled?'奥まで探る（HP -'+riskCost+'・未帰還素材 +'+riskLootPreview+'／追加戦闘・撃退まで帰還不可｜HP '+(riskCost+1)+'以上必要）':
+        '奥まで探る（HP -'+riskCost+' →残り'+Math.floor(ginji.hp-riskCost)+'・未帰還素材 +'+riskLootPreview+(rpg.tempered?'／研ぎ直した剣で負傷 -2':rpg.crafted?'／鍛冶剣で軽減':'')+
+        (state.forestFinds.has('traces')?'／足跡を読んで負傷 -3・接近する物音を早く察知':'')+
+        (state.forestFinds.has('hollow-scout') && !rpg.tempered?'／石門の見切りで負傷 -1':'')+
+        (rpg.phase==='return'?'／奥に気配・追加戦闘あり・撃退まで帰還不可':'')+'）';
+      // Tracks reveal a better herb patch, but only advertise the HP actually restored.
+      const shrineHealAmount=Math.min(state.forestFinds.has('traces')?40:35,missing);
+      const shrineHealBonus=shrineHealAmount-Math.min(35,missing);
+      heal.textContent=missing ? '傷を癒やす（HP +'+shrineHealAmount+
+        (shrineHealBonus>0?'・足跡の手がかりで回復 +'+shrineHealBonus:'')+'・素材なし）' : '傷がないため回復不可';
+      // Show what each material route would mean for the next smithing goal.
+      // A promising extra fang matters only if the adventurer returns alive.
+      const forgeChoice=forestShrineCraftHint(rpg,rpgRules);
+      document.getElementById('forestShrineStakes').textContent=
+        '現在 HP '+Math.floor(ginji.hp)+'/'+ginji.maxHp+'、未帰還の牙 '+rpg.unbanked+
+        '個。'+(state.forestFinds.has('traces')?'':'足元の筋は未調査。今は引き返して探す手もある。')+
+        forgeChoice+(!risk.disabled && state.forestFinds.has('hollow-scout')
+          ? '奥まで探るなら、石門の茨の手がかりで先手の猶予 +0.6秒。' : '')+
+        '素材は生還時だけ倉庫に残る（敗北すると失う）。';
+      // A deferred shrine decision must reopen at the first choice, even
+      // after scrolling to Cancel on a short phone viewport.
+      panel.classList.remove('hidden');
+      panel.querySelector('.forest-choice-sheet').scrollTop=0;
+      return true;
+    }
+    if (site) return tryExploreForest(ginji);
     return false;
   }
 
-  function tryExploreForest(f) {
-    if (f !== ginji || !window.CrownlessForestDiscoveries.available(rpg.phase)) return false;
+  for (const [id,choice] of [['forestGateMaterial','material'],['forestGateCautious','cautious'],['forestGateScout','scout'],['forestGateHeal','heal']]) {
+    document.getElementById(id).addEventListener('click',()=>{
+      document.getElementById('forestGateChoice').classList.add('hidden');
+      if(ginji && ginji.state!=='DEAD' &&
+          window.CrownlessForestDiscoveries.near(ginji,state.forestFinds)?.id==='hollow') {
+        tryExploreForest(ginji,choice);
+      }
+    });
+  }
+  document.getElementById('forestGateCancel').addEventListener('click',()=>{
+    document.getElementById('forestGateChoice').classList.add('hidden');
+  });
+  for (const [id,choice] of [['forestShrineMaterial','material'],['forestShrineRisk','risk'],['forestShrineHeal','heal']]) {
+    document.getElementById(id).addEventListener('click',()=>{
+      document.getElementById('forestShrineChoice').classList.add('hidden');
+      const wasClear=rpg.phase==='return';
+      if (ginji && ginji.state!=='DEAD' &&
+          window.CrownlessForestDiscoveries.near(ginji,state.forestFinds)?.id==='shrine') {
+        const applied=tryExploreForest(ginji,choice);
+        // After victory, deep searching cannot be a free +2 just before banking.
+        // The player explicitly opts into one guardian; safer choices stay available.
+        if (applied && choice==='risk' && wasClear &&
+            state.forestFinds.has('shrine') && rpgRules.pushDeeper(rpg)) {
+          state.waveCount++;
+          spawnEnemyWave(state.waveCount,1,true);
+          spawnPopup(state.forestFinds.has('hollow-scout')
+            ? '石門の茨で番人の動きを読んだ！先手の猶予 +0.6秒'
+            : state.forestFinds.has('traces')
+            ? '足跡の先に苔祠の番人！先手を取れ'
+            : '苔祠の番人が姿を現した！牙を守れ',
+            ginji.x,ginji.z,ginji.y+60,'#fca5a5');
+          updateRpgStatus();
+        }
+      }
+    });
+  }
+  document.getElementById('forestShrineCancel').addEventListener('click',()=>{
+    document.getElementById('forestShrineChoice').classList.add('hidden');
+  });
+
+  function tryExploreForest(f,shrineChoice='auto') {
+    if (f !== ginji || !window.CrownlessForestDiscoveries.canInspect(f,rpg.phase)) return false;
     const nearby = window.CrownlessForestDiscoveries.near(f,state.forestFinds);
     if (!nearby) return false;
     const discovery = window.CrownlessForestDiscoveries.uncover(
-      f,state.forestFinds,rpg.phase,f.hp,f.maxHp,rpg.crafted);
+      f,state.forestFinds,rpg.phase,f.hp,f.maxHp,rpg.crafted,shrineChoice,rpg.tempered);
     if (!discovery.ok) {
       if(discovery.reason==='trail'||discovery.reason==='thorns') {
-        spawnPopup(discovery.reason==='trail'?'手前の獣の痕跡に、道の手がかりがある':'茨が行く手を塞ぐ。鍛冶した剣なら切り開けそう',f.x,f.z,f.y+48,'#e3d4ac');
+        spawnPopup(discovery.reason==='trail'?'茨の向こうで何かが軋む。先に周囲の足元を調べよう':'茨が行く手を塞ぐ。鍛冶した剣なら切り開けそう',f.x,f.z,f.y+48,'#e3d4ac');
+        return true;
+      }
+      if(discovery.reason==='weak') {
+        spawnPopup('体力が足りず奥まで探れない',f.x,f.z,f.y+48,'#fca5a5');
         return true;
       }
       if(discovery.reason==='full') {
@@ -1850,11 +2531,30 @@
     }
     if(discovery.material) {
       for(let i=0;i<discovery.material;i++) if (!rpgRules.claimMaterial(rpg)) return false;
-      spawnPopup(discovery.spot.id==='hollow'?'石門の薬草と牙 +2（未帰還）':'獣の痕跡を発見！牙 +1 / 足跡は石門へ',f.x,f.z,f.y+48,'#fde68a');
+      spawnPopup(discovery.spot.id==='shrine' && discovery.damage?(discovery.material===3 && state.forestFinds.has('hollow-scout')?'石門の茨の手がかりで追加の牙を見抜いた。 ':'')+(state.forestFinds.has('traces') && state.forestFinds.has('hollow-scout') && !rpg.tempered?'石門で覚えた茨の揺れを読み、負傷 -1。 ':'')+'祠の奥で牙 +'+discovery.material+'（未帰還）／HP -'+discovery.damage:
+        discovery.spot.id==='hollow'?(shrineChoice==='cautious' && discovery.damage===0?'研ぎ直した剣で慎重に茨を払い、無傷で牙 +'+discovery.material+'（未帰還）・薬草は見送った':(shrineChoice==='cautious' && state.forestFinds.has('shrine')?'祠で覚えた苔の筋をたどり負傷 -2。 ':'')+(rpg.tempered && shrineChoice==='material'?'研ぎ直した剣で茨を払った！ ':!rpg.crafted?'素手で茨をかき分けて':'石門の茨を払って')+'牙 +'+discovery.material+'（未帰還）／HP -'+discovery.damage+'・薬草は見送った'):
+        discovery.spot.id==='shrine'?'祠の隙間で牙 +1（未帰還）／この遠征の癒やしは使い切った':
+        (state.forestFinds.has('shrine') ? '獣の痕跡！牙 +1（未帰還）／済んだ調査には効かない。まだ茨の軋みを追える' : '獣の痕跡！牙 +1（未帰還）／この先の危険な調査で負傷 -3'),f.x,f.z,f.y+48,'#fde68a');
+    }
+    if(discovery.damage) f.hp=Math.max(1,f.hp-discovery.damage);
+    if(discovery.spot.id==='hollow' && shrineChoice==='scout') {
+      spawnPopup('茨の揺れを読んだ。牙は拾わず、先の危険に備える（先手猶予 +0.6秒）',
+        f.x,f.z,f.y+48,'#bae6fd');
     }
     if(discovery.heal) {
       f.hp=Math.min(f.maxHp,f.hp+discovery.heal);
-      spawnPopup((discovery.spot.id==='hollow'?'石門の薬草':'古い祠で傷を癒やした')+' HP +'+discovery.heal,f.x,f.z,f.y+48,'#86efac');
+      // Show the actual earned herb benefit and the material trade-off, not a phantom +5.
+      const shrineHerbBonus=discovery.spot.id==='shrine' && state.forestFinds.has('traces')
+        ? Math.max(0,discovery.heal-35) : 0;
+      // Show the effective moss-herb payoff after shrine-first gate healing.
+      // Do not claim +10 if the missing HP allows only a smaller bonus.
+      const gateHerbBonus=discovery.spot.id==='hollow' && state.forestFinds.has('shrine')
+        ? Math.max(0,discovery.heal-45) : 0;
+      spawnPopup((discovery.spot.id==='hollow'?'石門の薬草':'古い祠で傷を癒やした')+' HP +'+discovery.heal+
+        (shrineHerbBonus>0?'／足跡で回復 +'+shrineHerbBonus:'')+
+        (gateHerbBonus>0?'／苔の手がかりで回復 +'+gateHerbBonus:'')+
+        (discovery.spot.id==='hollow'?(rpg.crafted?'／牙 +2は見送った':'／牙 +1は見送った'):'／牙は見送った'),
+        f.x,f.z,f.y+48,'#86efac');
     }
     if (pixelArt) forestEffects.burst(discovery.spot.x,discovery.spot.z,
       getGroundHeightAt(discovery.spot.x,discovery.spot.z)+44,'discovery',performance.now());
@@ -1868,21 +2568,36 @@
   // Read-only gameplay probe used by real-touch browser regression tests.
   // Only fictional coordinates within this combat scene; no GPS data.
   window.CrownlessForestReadout=()=>({
-    player:ginji ? {x:ginji.x,z:ginji.z,hp:ginji.hp,maxHp:ginji.maxHp,state:ginji.state,facing:ginji.facing} : null,
-    enemies:state.fighters.filter(f=>f.team===1).map(f=>({x:f.x,z:f.z,hp:f.hp,state:f.state})),
-    crafted:rpg.crafted,unbanked:rpg.unbanked,banked:rpg.banked,
-    art:pixelArt?'pixel':'classic',assetsReady:forestArt.ready(),
+    player:ginji ? {x:ginji.x,z:ginji.z,hp:ginji.hp,maxHp:ginji.maxHp,state:ginji.state,facing:ginji.facing,
+      punchPower:ginji.punchPower,kickPower:ginji.kickPower} : null,
+    enemies:state.fighters.filter(f=>f.team===1).map(f=>({name:f.name,x:f.x,z:f.z,hp:f.hp,maxHp:f.maxHp,state:f.state,
+      scoutStrikeClaimed:!!f.scoutStrikeClaimed,
+      scoutOpeningSeconds:f.scoutOpeningSeconds||0,
+      scoutOpeningActive:!!f.scoutOpeningEndsAt && f.scoutOpeningEndsAt>performance.now()/1000,
+      guardianTellUntil:f.guardianTellUntil||0,
+      guardianCounterUntil:f.guardianCounterUntil||0,
+      guardianCounterClaimed:!!f.guardianCounterClaimed})),
+    nowSec:performance.now()/1000,
+    crafted:rpg.crafted,tempered:rpg.tempered,unbanked:rpg.unbanked,banked:rpg.banked,
+    art:castleBridgePreview && pixelArt ? 'castle-bridge' : pixelArt ? 'pixel' : 'classic',
+    assetsReady:castleBridgePreview ? castleBridgeArt.ready() : forestArt.ready(),
     forestEffects: forestEffects.readout(),
     heroAnimation:heroStillReview.status(),
     cameraX:state.cameraX,
     viewport:{width:virtualW,height:VIRTUAL_H,pixelRatio:canvas.width/virtualW},
+    castleBridge:castleBridgePreview ? {
+      heroScreen:ginji ? castleBridgeArt.worldToScreen(ginji.x,ginji.z,ginji.y,state.cameraX) : null,
+      shadowScreen:ginji ? castleBridgeArt.worldToScreen(ginji.x,ginji.z,getGroundHeightAt(ginji.x,ginji.z),state.cameraX) : null,
+      groundHeight:ginji ? getGroundHeightAt(ginji.x,ginji.z) : 0,
+      anchors:castleBridgeArt.layerAnchors(state.cameraX,virtualW)
+    } : undefined,
     found:[...state.forestFinds],
     phase:rpg.phase
   });
 
   function tryPickupItem(f) {
-    // Tapping near an actual place in the scene explores rather than attacks.
-    if (tryExploreForest(f)) return true;
+    // Attacking or picking up ordinary items must not consume a discovery.
+    // Clues require a deliberate tap on the visible location.
     for (let i = 0; i < state.items.length; i++) {
       const it = state.items[i];
       if (it.thrownTeam !== -1) continue;
@@ -1935,6 +2650,9 @@
   function clampToWorld(ent) {
     ent.x = Math.max(WORLD.minX, Math.min(WORLD.maxX, ent.x));
     ent.z = Math.max(WORLD.minZ, Math.min(WORLD.maxZ, ent.z));
+    if (castleBridgePreview && ent.x >= 445 && ent.x <= 715) {
+      ent.z = Math.min(ent.z, 304);
+    }
    }
 
   // ============================================================================
@@ -1971,10 +2689,41 @@
   }
   atmosphereButton.addEventListener('click', () => { forestEffects.setEnabled(!forestEffects.enabled()); syncAtmosphereButton(); });
   const heroStillReview = window.CrownlessHeroStill.create();
-  let pixelArt = new URLSearchParams(location.search).get('art') !== 'classic';
+  const castleBridgePreview = fxParams.get('art') === 'castle-bridge';
+  const castleBridgeArt = castleBridgePreview ? window.CrownlessCastleBridge.create() : null;
+  if (castleBridgePreview) document.body.classList.add('castle-bridge-layout');
+  const visualSettingsToggle = document.getElementById('visualSettingsToggle');
+  if (visualSettingsToggle) {
+    visualSettingsToggle.addEventListener('click', () => {
+      const opening = document.body.dataset.settingsOpen !== 'true';
+      document.body.dataset.settingsOpen = String(opening);
+      visualSettingsToggle.setAttribute('aria-expanded', String(opening));
+    });
+  }
+  const cbDock = document.getElementById('castleBridgeCommandDock');
+  if (cbDock) {
+    cbDock.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cb-cmd]');
+      if (!btn) return;
+      const cmd = btn.getAttribute('data-cb-cmd');
+      if (cmd === 'menu' && visualSettingsToggle) visualSettingsToggle.click();
+      else if (cmd === 'party') togglePartnerAI();
+      else if (cmd === 'craft') {
+        if (rpg.phase === 'return' || rpg.phase === 'camp') showRpgPanel();
+        else toggleShopModal(true);
+      } else if (cmd === 'codex') toggleShopModal(true);
+      else if (cmd === 'map') {
+        if (rpg.phase === 'return') showRpgPanel();
+        else if (ginji) spawnPopup('🗺 古城の門は石橋の東（右）へ', ginji.x, ginji.z, ginji.y + 52, '#fde68a');
+      }
+    });
+  }
+  let pixelArt = fxParams.get('art') !== 'classic';
   const artButton = document.getElementById('btnToggleArtPreview');
   function syncArtButton() {
-    artButton.textContent = pixelArt ? '景観: ピクセルの森' : '景観: 従来';
+    artButton.textContent = pixelArt
+      ? (castleBridgePreview ? '景観: 古城への石橋・統一比較' : '景観: ピクセルの森')
+      : '景観: 従来';
     artButton.setAttribute('aria-pressed',String(pixelArt));
   }
   syncArtButton();
@@ -1997,11 +2746,118 @@
 
   function renderScene() {
     const drawPixelArt=pixelArt && forestArt.ready();
+    const drawCastleBridge=pixelArt && castleBridgePreview && castleBridgeArt && castleBridgeArt.ready();
     ctx.setTransform(canvas.width/virtualW,0,0,canvas.height/VIRTUAL_H,0,0);
     ctx.clearRect(0, 0, virtualW, VIRTUAL_H);
 
     // 独自要素③：ウェーブに応じた時間帯・天候変化（夕暮れ → 宵闇 → 月夜月夜）
     const weatherPhase = (state.waveCount - 1) % 3;
+    if (drawCastleBridge) {
+      castleBridgeArt.background(ctx,virtualW,state.cameraX,state.waveCount,reducedMotion?0:performance.now()/1000);
+      castleBridgeArt.ground(ctx,virtualW,state.cameraX,getGroundHeightAt);
+
+      // Single unified world-to-screen Z-sort queue (no ctx.translate(-cameraX)).
+      const bridgeList = [];
+      for (const prop of castleBridgeArt.nearScenery) bridgeList.push({ z: prop.z, type: 'scenery', obj: prop });
+      for (const spot of window.CrownlessForestDiscoveries.spots) bridgeList.push({ z: spot.z, type: 'site', obj: spot });
+      for (const it of state.items) {
+        if (it.type === 'stone' || it.type === 'dango') continue;
+        if (it.x >= 740 && ginji && ginji.x < 620) continue;
+        bridgeList.push({ z: it.z, type: 'item', obj: it });
+      }
+      if (state.vanguard && ginji && ginji.state !== 'DEAD') bridgeList.push({ z: state.vanguard.z, type: 'vanguard', obj: state.vanguard });
+      for (const f of state.fighters) {
+        if (f.gatehousePost && ginji && ginji.x < 620) continue;
+        bridgeList.push({ z: f.z, type: 'fighter', obj: f });
+      }
+      bridgeList.sort((a, b) => a.z - b.z);
+
+      for (const entry of bridgeList) {
+        if (entry.type === 'scenery') {
+          castleBridgeArt.scenery(ctx, state.cameraX, getGroundHeightAt, entry.obj);
+        } else if (entry.type === 'site') {
+          const spot = entry.obj;
+          const near = !!(ginji && Math.hypot(ginji.x - spot.x, ginji.z - spot.z) < window.CrownlessForestDiscoveries.RANGE);
+          castleBridgeArt.site(
+            ctx, spot, state.forestFinds.has(spot.id), near,
+            getGroundHeightAt(spot.x, spot.z), state.cameraX,
+            reducedMotion ? 0 : performance.now()
+          );
+        } else if (entry.type === 'item') {
+          const it = entry.obj;
+          const gH = getGroundHeightAt(it.x, it.z);
+          castleBridgeArt.shadow(ctx, it.x, it.z, gH, state.cameraX, Math.max(0, it.y - gH));
+          castleBridgeArt.entity(ctx, it.x, it.z, it.y, state.cameraX, () => drawItem(it, { skipShadow: true, localOrigin: true }));
+        } else if (entry.type === 'vanguard') {
+          const vg = entry.obj;
+          const gH = getGroundHeightAt(vg.x, vg.z);
+          castleBridgeArt.shadow(ctx, vg.x, vg.z, gH, state.cameraX, Math.max(0, vg.y - gH));
+          castleBridgeArt.entity(ctx, vg.x, vg.z, vg.y, state.cameraX, () => {
+            ctx.save();
+            ctx.scale(vg.facing || 1, 1);
+            castleBridgeArt.drawCompanion(ctx, vg, 1);
+            ctx.restore();
+          });
+        } else {
+          const f = entry.obj;
+          const gH = getGroundHeightAt(f.x, f.z);
+          castleBridgeArt.shadow(ctx, f.x, f.z, gH, state.cameraX, Math.max(0, f.y - gH));
+          castleBridgeArt.entity(ctx, f.x, f.z, f.y, state.cameraX, () => drawFighter(f, {
+            skipShadow: true,
+            localOrigin: true,
+            hideFriendlyLabel: f.team === 0 || Boolean(f.gatehousePost)
+          }));
+        }
+      }
+
+      castleBridgeArt.foreground(ctx, virtualW, state.cameraX, reducedMotion ? 0 : performance.now());
+
+      ctx.save();
+      ctx.translate(-Math.round(state.cameraX), 0);
+      for (const sl of state.slashLines) {
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(sl.x - 45, sl.y - 35);
+        ctx.lineTo(sl.x + 45, sl.y + 35);
+        ctx.moveTo(sl.x + 45, sl.y - 35);
+        ctx.lineTo(sl.x - 45, sl.y + 35);
+        ctx.stroke();
+      }
+      for (const sp of state.hitSparks) {
+        const sy = sp.z - sp.y;
+        ctx.fillStyle = sp.isSakura ? '#f43f5e' : '#fef08a';
+        ctx.beginPath();
+        ctx.arc(sp.x, sy, 12, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (const p of state.sakuraPetals) {
+        ctx.fillStyle = '#fbcfe8';
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, p.size, p.size * 0.6, p.timer * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.font = 'bold 12px "Noto Sans JP", sans-serif';
+      ctx.textAlign = 'center';
+      for (const p of state.popups) {
+        const lines = []; let line = '';
+        const limit = Math.min(250, virtualW - 24);
+        for (const char of p.text) {
+          if (ctx.measureText(line + char).width > limit) { lines.push(line); line = ''; }
+          line += char;
+        }
+        lines.push(line);
+        const widest = Math.max(...lines.map(l => ctx.measureText(l).width));
+        const x = Math.max(state.cameraX + 12 + widest / 2, Math.min(state.cameraX + virtualW - 12 - widest / 2, p.x));
+        lines.forEach((text, i) => {
+          const y = p.z - p.y - (lines.length - 1 - i) * 16;
+          ctx.fillStyle = '#182018'; ctx.fillText(text, x + 1, y + 1);
+          ctx.fillStyle = p.color; ctx.fillText(text, x, y);
+        });
+      }
+      ctx.restore();
+      return;
+    }
     if (drawPixelArt) {
       forestArt.background(ctx,virtualW,state.cameraX,state.waveCount);
       forestEffects.background(ctx,virtualW,state.cameraX,performance.now());
@@ -2153,7 +3009,7 @@
       ctx.font='bold 13px "Noto Sans JP",sans-serif';
       ctx.fillStyle=found?'#94a3b8':'#fef08a';
       ctx.textAlign='center';
-      ctx.fillText(found?'調査済':spot.label,0,-69);
+      ctx.fillText(found?spot.label:spot.clue,0,-69);
       const near=ginji&&Math.hypot(ginji.x-spot.x,ginji.z-spot.z)<window.CrownlessForestDiscoveries.RANGE;
       if(near&&!found) {
         ctx.fillStyle='#f8fafc';
@@ -2260,18 +3116,20 @@
     ctx.restore();
   }
 
-  function drawItem(it) {
+  function drawItem(it, opts = {}) {
     const groundH = getGroundHeightAt(it.x, it.z);
     const isNearHero = ginji && Math.hypot(it.x - ginji.x, it.z - ginji.z) < 48;
 
-    ctx.fillStyle = isNearHero ? 'rgba(250, 204, 21, 0.55)' : 'rgba(0,0,0,0.35)';
-    ctx.beginPath();
-    ctx.ellipse(it.x, it.z - groundH, isNearHero ? 15 : 10, isNearHero ? 6 : 4, 0, 0, Math.PI * 2);
-    ctx.fill();
+    if (!opts.skipShadow) {
+      ctx.fillStyle = isNearHero ? 'rgba(250, 204, 21, 0.55)' : 'rgba(0,0,0,0.35)';
+      ctx.beginPath();
+      ctx.ellipse(it.x, it.z - groundH, isNearHero ? 15 : 10, isNearHero ? 6 : 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     const sy = it.z - it.y;
     ctx.save();
-    ctx.translate(it.x, sy);
+    if (!opts.localOrigin) ctx.translate(it.x, sy);
     if (it.type === 'katana') {
       ctx.fillStyle = '#e2e8f0';
       ctx.fillRect(-14, -3, 28, 4);
@@ -2306,21 +3164,23 @@
     ctx.restore();
   }
 
-  function drawFighter(f) {
+  function drawFighter(f, opts = {}) {
     const groundH = getGroundHeightAt(f.x, f.z);
     const compactActor = pixelArt && heroStillReview.status().compact;
     const zAlignedWithHero = ginji && f.team === 1 && Math.abs(f.z - ginji.z) <= 24;
 
-    ctx.fillStyle = zAlignedWithHero ? 'rgba(52, 211, 153, 0.55)' : 'rgba(0,0,0,0.42)';
-    ctx.beginPath();
-    ctx.ellipse(f.x, f.z - groundH, compactActor?10:16, compactActor?4:6, 0, 0, Math.PI * 2);
-    ctx.fill();
-    if (zAlignedWithHero) {
-      ctx.strokeStyle = '#34d399';
-      ctx.lineWidth = 1.5;
+    if (!opts.skipShadow) {
+      ctx.fillStyle = zAlignedWithHero ? 'rgba(52, 211, 153, 0.55)' : 'rgba(0,0,0,0.42)';
       ctx.beginPath();
-      ctx.ellipse(f.x, f.z - groundH, 19, 8, 0, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.ellipse(f.x, f.z - groundH, compactActor?10:16, compactActor?4:6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (zAlignedWithHero) {
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(f.x, f.z - groundH, 19, 8, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     }
 
     const sy = f.z - f.y;
@@ -2329,7 +3189,7 @@
       // Gentle flicker communicates temporary immunity, unlike hidden damage.
       ctx.globalAlpha = Math.floor(f.hitGuardRemaining * 11) % 2 ? 0.65 : 1;
     }
-    ctx.translate(Math.round(f.x), Math.round(sy));
+    if (!opts.localOrigin) ctx.translate(Math.round(f.x), Math.round(sy));
 
     // 紋章・覚醒バースト中の紅白隈取オーラ描画
     if (f.team === 0 && state.kabukiBurstTimer > 0) {
@@ -2340,20 +3200,22 @@
       ctx.stroke();
     }
 
-    ctx.font = 'bold 11px "Noto Sans JP", sans-serif';
-    ctx.textAlign = 'center';
-    const tag = f === ginji ? ' [1P]' : (f === sasuke ? (state.isPartnerAI ? ' [相棒AI]' : ' [2P]') : '');
-    ctx.fillStyle = f.team === 0 ? '#7dd3fc' : '#fca5a5';
-    const detailedActor = pixelArt && forestArt.ready();
-    ctx.fillText(f.name + tag, 0, compactActor ? -58 : detailedActor ? -78 : -60);
+    const detailedActor = pixelArt && (castleBridgePreview || forestArt.ready());
+    if (!opts.hideFriendlyLabel) {
+      ctx.font = 'bold 11px "Noto Sans JP", sans-serif';
+      ctx.textAlign = 'center';
+      const tag = f === ginji ? ' [1P]' : (f === sasuke ? (state.isPartnerAI ? ' [相棒AI]' : ' [2P]') : '');
+      ctx.fillStyle = f.team === 0 ? '#7dd3fc' : '#fca5a5';
+      ctx.fillText(f.name + tag, 0, compactActor ? -58 : detailedActor ? -78 : -60);
 
-    const barW = 32;
-    const hpRatio = Math.max(0, f.hp / f.maxHp);
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-    const hpY = compactActor ? -53 : detailedActor ? -73 : -55;
-    ctx.fillRect(-barW / 2, hpY, barW, 4);
-    ctx.fillStyle = f.team === 0 ? '#34d399' : '#f43f5e';
-    ctx.fillRect(-barW / 2, hpY, Math.round(barW * hpRatio), 4);
+      const barW = 32;
+      const hpRatio = Math.max(0, f.hp / f.maxHp);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      const hpY = compactActor ? -53 : detailedActor ? -73 : -55;
+      ctx.fillRect(-barW / 2, hpY, barW, 4);
+      ctx.fillStyle = f.team === 0 ? '#34d399' : '#f43f5e';
+      ctx.fillRect(-barW / 2, hpY, Math.round(barW * hpRatio), 4);
+    }
 
     ctx.scale(f.facing, 1);
 
@@ -2378,7 +3240,18 @@
       return;
     }
 
-    if (pixelArt && forestArt.ready()) {
+    if (castleBridgePreview && pixelArt && castleBridgeArt) {
+      if (f === sasuke && castleBridgeArt.drawCompanion(ctx, f, 0)) {
+        ctx.restore();
+        return;
+      }
+      if (f.team === 1 && castleBridgeArt.drawEnemy(ctx, f)) {
+        ctx.restore();
+        return;
+      }
+    }
+
+    if (pixelArt && (castleBridgePreview || forestArt.ready())) {
       if(compactActor)ctx.scale(.71,.71);
       window.CrownlessPixelActors.draw(ctx,f,{
         role:f===ginji?'traveler':f===sasuke?'companion':'enemy',
@@ -2481,6 +3354,12 @@
       document.getElementById('hpTextTsuru').textContent = `${sasuke.hp}`;
     }
     document.getElementById('moneyText').textContent = `${state.moneyMon}`;
+    const cbCoin = document.getElementById('cbCoinText');
+    if (cbCoin) cbCoin.textContent = state.moneyMon.toLocaleString('ja-JP');
+    const cbHp = document.getElementById('cbHpText');
+    if (cbHp && ginji) cbHp.textContent = `${Math.max(0, Math.floor(ginji.hp))}`;
+    const cbBag = document.getElementById('cbBagText');
+    if (cbBag) cbBag.textContent = `${119 + rpg.unbanked + rpg.banked}`;
 
     // 闘志ゲージ＆覚醒バースト表示更新
     const ikiFill = document.getElementById('ikiBarFill');
@@ -2646,26 +3525,228 @@
   function updateRpgStatus() {
     const badge = document.getElementById('rpgStatusBadge');
     badge.textContent = '🎒 未帰還 ' + rpg.unbanked + '　倉庫 ' + rpg.banked +
-      '　武器：' + (rpg.crafted ? '⚔ 風裂きの剣' : '初期装備');
-    document.getElementById('rpgOpenResults').classList.toggle('hidden',rpg.phase!=='return');
+      '　武器：' + (rpg.crafted ? '⚔ 風裂きの剣' + (rpg.tempered ? '・研ぎ直し' : '') : '初期装備') +
+      (lastCampSaveSucceeded===false ? ' ⚠ 未保存' : '');
+    const returnChoice=document.getElementById('rpgOpenResults');
+    // Keep the unsecured loot visible even when a nearby clue replaces the hint.
+    returnChoice.textContent='🏕 帰還/続行（牙'+rpg.unbanked+'）';
+    returnChoice.classList.toggle('hidden',rpg.phase!=='return');
   }
+  // Make the earned scouting advantage visible while the guardian's opening
+  // strike is held back. This is a warning window, not a promised hit timer.
+  function updateGuardianDodgeControls(guardian,hero,nowSec) {
+    const active=window.CrownlessForestDiscoveries.guardianDodgeCueActive(guardian,hero,nowSec);
+    const scoutStrike=window.CrownlessForestDiscoveries.guardianScoutAttackCueActive(guardian,hero,nowSec);
+    // Highlight the ACTUAL visible input: gesture mode hides the arcade buttons.
+    // Dodge cues take priority when the guardian announces its lunge.
+    const gestureMode=combatInputMode==='gesture';
+    const earnedCue=scoutStrike && !active;
+    document.getElementById('btnPunch').classList.toggle('guardian-scout-cue',earnedCue && !gestureMode);
+    const gestureHint=document.getElementById('gestureHint');
+    gestureHint.classList.toggle('guardian-scout-cue',earnedCue && gestureMode);
+    // Do not advertise a jump while the hero is locked into an attack.
+    // Keep the incoming threat visible beside the actual touch control.
+    const attackLocked=Boolean(guardian && hero &&
+      ['ATTACK','SPECIAL'].includes(hero.state) &&
+      guardian.guardianTellUntil>nowSec &&
+      guardian.guardianTellTargetId===hero.id);
+    gestureHint.textContent=active
+      ? '⚠ ↑スワイプで跳躍回避'
+      : attackLocked ? '⚠ 攻撃中は跳べない！番人の踏み込みに注意'
+      : scoutStrike ? (gestureMode ? '👁 先手の好機！右側をタップで+12' : '👁 先手の好機！右下の攻撃で+12')
+      : 'タップ:斬撃　横:蹴り　↑跳ぶ　↓組む';
+    gestureHint.classList.toggle('guardian-dodge-cue',active);
+    document.getElementById('btnJump').classList.toggle('guardian-dodge-cue',active);
+  }
+  function forestGuardianHint(guardian,found,unbanked,nowSec,hero) {
+    if (!guardian) return '';
+    const openingActive=found.has('traces') && guardian.scoutOpeningEndsAt>nowSec;
+    // A landed opening strike is easy to miss on a phone when it connects
+    // near the timer's end. Keep its *earned* feedback until the existing
+    // short guardian recovery ends; never promise another +12 hit.
+    const recentScoutedHit=found.has('traces') && guardian.scoutStrikeClaimed &&
+      guardian.scoutFirstHitYieldUntil>nowSec;
+    // A scouted sound behind the hero invites a deliberate turn before the
+    // timer starts; do not pretend the attack bonus is already active.
+    const behind=hero && window.CrownlessForestDiscoveries.guardianBehindWarning(hero,guardian,found);
+    // Once the earned first hit lands, do not promise a second +12 strike.
+    const lead=openingActive || recentScoutedHit
+      ? guardian.scoutStrikeClaimed
+        ? guardian.scoutOpeningSeconds>1.8
+          ? '🌿 石門の観察が効いた｜'
+          : '👁 先手成功｜'
+        : guardian.state==='DOWN'
+          ? '👁 番人転倒中｜先手の機会を温存｜'
+          : '👁 足跡の先読み 残り'+(Math.ceil((guardian.scoutOpeningEndsAt-nowSec)*10)/10).toFixed(1)+'秒：'+
+             (hero && ['HURT','DOWN','GRAB'].includes(hero.state)
+               ? '体勢を立て直そう｜' : '攻撃+12か回避｜')
+      : behind ? '👂 背後に足音。振り向けば先手の機会｜' : '';
+    const strikeCue=window.CrownlessForestDiscoveries.guardianDodgeCueActive(guardian,hero,nowSec)
+      ? '⚠ 番人が踏み込む！跳ぶか離れよう｜'
+      : hero && guardian.guardianTellUntil>nowSec &&
+        guardian.guardianTellTargetId===hero.id &&
+        ['ATTACK','SPECIAL'].includes(hero.state)
+        ? '⚠ 攻撃動作中！番人の踏み込みに注意｜'
+      : guardian.guardianCounterUntil>nowSec &&
+        hero && guardian.guardianCounterTargetId===hero.id
+        ? guardian.guardianCounterClaimed
+          ? '🍃 反撃成功！'+(guardian.guardianCounterFangClaimed?'牙は獲得済み／':!found.has('traces')?'痕跡未調査：牙の追加なし／':'')+'追撃はタップ／退避は左パッド 残り'+(Math.ceil((guardian.guardianCounterUntil-nowSec)*10)/10).toFixed(1)+'秒｜'
+          : guardian.state==='DOWN' ? '🍃 番人転倒中｜反撃の機会を温存｜' : '🍃 空振り！反撃+8'+(guardian.guardianCounterFangClaimed?'（牙は獲得済み）':found.has('traces')?'／命中で牙+1（未帰還）':'（痕跡未調査：牙の追加なし）')+(hero.state==='JUMP'?'／空中タップで反撃':'')+' 残り'+(Math.ceil((guardian.guardianCounterUntil-nowSec)*10)/10).toFixed(1)+'秒｜'
+        : '';
+    return strikeCue+lead+'⚠ 番人HP '+Math.ceil(guardian.hp)+'/'+guardian.maxHp+
+      '｜倒すまで帰還不可｜未帰還の牙 '+unbanked+'個';
+  }
+
   function updateForestExploreHint() {
     const hint=document.getElementById('forestExploreHint');
-    if(rpg.phase==='camp') {hint.classList.add('hidden');return;}
+    if(rpg.phase==='camp') {
+      updateGuardianDodgeControls(null,ginji,performance.now()/1000);
+      hint.classList.add('hidden');
+      document.getElementById('forestShrineChoice').classList.add('hidden');
+      document.getElementById('forestGateChoice').classList.add('hidden');
+      return;
+    }
     hint.classList.remove('hidden');
     const near=window.CrownlessForestDiscoveries.near(ginji,state.forestFinds);
-    const label=near
+    // Reading tracks extends the shrine breeze and gate creak beyond tap range.
+    // It reveals neither the hidden route nor the site name, and never
+    // changes the normal interaction distance or ordinary walkable nav.
+    const cue=window.CrownlessForestDiscoveries.cueNear(ginji,state.forestFinds);
+    // Each earned distant sign must not consume the separate confirmation
+    // earned by walking into actual inspection range. Both are once per run.
+    // A second, closer scent is earned only by moving toward the tracks.
+    // It is sensory feedback, never an inspection or navigation unlock.
+    const strongScent=cue?.id==='traces' && !near &&
+      Math.hypot(ginji.x-cue.x,ginji.z-cue.z)<72;
+    const closeGateCreak=cue?.id==='hollow' && !near &&
+      window.CrownlessForestDiscoveries.gateCreakIntensifies(ginji,state.forestFinds);
+    const cuePulseKey=cue && !near && (cue.id==='hollow'||cue.id==='shrine'||cue.id==='traces')
+      ? cue.id+(strongScent||closeGateCreak?':strong':':far') : cue?.id;
+    if (rpg.phase==='return' && cue && !state.forestCuePulsed.has(cuePulseKey) &&
+        document.getElementById('rpgPanel').classList.contains('hidden') &&
+        document.getElementById('forestShrineChoice').classList.contains('hidden') &&
+        document.getElementById('forestGateChoice').classList.contains('hidden')) {
+      state.forestCuePulsed.add(cuePulseKey);
+      // Entering the stronger scent first must not trigger a weaker cue on retreat.
+      if (strongScent) state.forestCuePulsed.add('traces:far');
+      if (closeGateCreak) state.forestCuePulsed.add('hollow:far');
+      // A distant clue earned by reading tracks has a distinct two-beat
+      // pulse. Ordinary nearby clues keep the single short pulse; neither
+      // pattern reveals a route or automatically investigates the site.
+      // The cool shrine has its own gentle two-beat feel. Tracks stay a
+      // single tap and the distant stone gate keeps its earned heavier cue.
+      // No site identity, hidden route, or interaction range is revealed.
+      const pulsePattern=closeGateCreak ? [32,40,32] :
+        strongScent ? [22,55,22] :
+        cue.id==='traces' && !near ? [16,70,16] :
+        cue.id==='hollow' && !near ? [28,45,28] :
+        cue.id==='shrine' && !near ? [12,80,18] :
+        cue.id==='shrine' ? [18,65,36] : 34;
+      sfx.haptic(pulsePattern);
+      // Browser/phone haptics may be unavailable. The *earned* far cue must
+      // still be perceptible without revealing a site name, route or position.
+      if (!near && (cue.id==='hollow'||cue.id==='shrine'||cue.id==='traces')) {
+        spawnPopup(cue.id==='hollow' ? (closeGateCreak ? '軋む音が近い。周囲をよく探そう' : '遠くで、何かが軋む音がした') :
+          cue.id==='shrine' ? '頬を冷たい風がかすめた' :
+            strongScent ? '湿った土の匂いが濃くなった' : '湿った土の匂いがした',
+          ginji.x,ginji.z,ginji.y+48,'#d9f99d');
+      }
+    }
+    if (near?.id!=='shrine') document.getElementById('forestShrineChoice').classList.add('hidden');
+    if (near?.id!=='hollow') document.getElementById('forestGateChoice').classList.add('hidden');
+    // During the optional guardian fight, show the immediate objective instead
+    // of a nearby clue. This hint clears automatically when combat is won.
+    const guardian=rpg.phase==='fight'
+      ? state.fighters.find(f=>f.team===1 && f.name==='苔祠の番人' && f.state!=='DEAD')
+      : null;
+    updateGuardianDodgeControls(guardian,ginji,performance.now()/1000);
+    const label=guardian
+      ? forestGuardianHint(guardian,state.forestFinds,rpg.unbanked,performance.now()/1000,ginji)
+      // A defeated/missing guardian can briefly leave phase=fight; never
+      // fall through to exploration clues before the return transition.
+      : rpg.phase==='fight' ? '⚔ 戦闘中。敵を倒して探索へ戻ろう'
+      : rpg.phase==='return' && near
       ? near.id==='hollow' && !state.forestFinds.has('traces')
-        ? '石門の手前に獣の痕跡。足跡を調べてみよう'
+        ? '🌿 茨の奥で硬い音がする。足元のかすかな筋を辿ろう'
         : near.id==='hollow' && !rpg.crafted
-          ? '茨の石門：風裂きの剣で切り開けそう。牙を持ち帰って鍛冶へ'
-          : '✨ '+near.label+'：地点をタップ、または右側をタップ'
+          ? '🌿 茨の奥で何かが軋む。気になる地点を直接タップ'
+          : near.id==='shrine' && ginji.hp>=ginji.maxHp
+          ? '🍃 冷たい風。牙を拾うか、回復の機会を残すか。タップで調査'+
+            (rpg.unbanked>0?'｜牙'+rpg.unbanked+'個は未帰還':'')
+          : near.id==='shrine'
+          ? '🍃 冷たい風。牙か回復か、一度だけ選べる。タップで調査'+
+            (rpg.unbanked>0?'｜牙'+rpg.unbanked+'個は未帰還':'')
+          : '🍃 '+(near.id==='traces'?'湿った土に細い筋がある':'茨の向こうで何かが軋む')+'。気になる地点を直接タップ'+
+            (rpg.unbanked>0?'｜牙'+rpg.unbanked+'個は未帰還':'')
+      // A shrine-first return trip earns an early scent of animal tracks.
+      // It is not a direction, route marker, or early inspection action.
+      : rpg.phase==='return' && cue?.id==='traces' && !near
+        ? (Math.hypot(ginji.x-cue.x,ginji.z-cue.z)<72
+          ? '🍃 湿った土の匂いが強まる。足元をよく探そう'
+          : '🍃 湿った土の匂いがする。足元の違和感を探そう')+
+          (rpg.unbanked>0?'｜牙'+rpg.unbanked+'個は未帰還':'')
+      // Let the explorer notice that the cold air strengthens on approach.
+      // The cue stays non-directional: no map marker, site name, or early tap.
+      : rpg.phase==='return' && cue?.id==='shrine' && !near
+        ? (Math.hypot(ginji.x-cue.x,ginji.z-cue.z)<90
+          ? '🍃 冷たい風が強くなる。もう少し周囲を探そう'
+          : '🍃 冷たい風が頬をかすめる。気配が強まる場所を探そう')+
+          (rpg.unbanked>0?'｜牙'+rpg.unbanked+'個は未帰還':'')
+      // Let the thorn creak grow louder on approach without a marker,
+      // direction or early inspection; a missed pulse still leaves a clue.
+      : rpg.phase==='return' && cue?.id==='hollow' && !near
+        ? (Math.hypot(ginji.x-cue.x,ginji.z-cue.z)<72
+          ? '🌿 枝の軋みが強くなる。もう少し周囲を探そう'
+          : '🌿 枝が軋む音がする。音が強まる場所を探そう')+
+          (rpg.unbanked>0?'｜牙'+rpg.unbanked+'個は未帰還':'')
+      : state.forestFinds.has('traces') && !state.forestFinds.has('shrine') && !state.forestFinds.has('hollow')
+        ? '足跡が二手に分かれた。足場を見切った。どちらを追う？'+
+          (rpg.unbanked>0?'｜牙'+rpg.unbanked+'個未帰還':'')
+      : rpg.phase==='return' && state.forestFinds.has('hollow-scout') && !state.forestFinds.has('shrine')
+        // Keep the remaining sensory lead visible even after earning the
+        // gate-first tactical reward; do not reveal a site name or route.
+        ? '苔の湿り。先手猶予 +0.6秒。探索か帰還か'+
+          (rpg.unbanked>0?'｜牙'+rpg.unbanked+'個未帰還':'')
+      : state.forestFinds.has('traces') && !state.forestFinds.has('shrine')
+        ? '踏み跡の先には、まだ苔の湿りが残っている。周囲を探してみよう'
       : state.forestFinds.has('traces') && !state.forestFinds.has('hollow')
-        ? '足跡は右奥の石門へ。'+(rpg.crafted?'剣で茨を切り開こう':'茨を切る剣を作って再訪しよう')
+        ? '踏み跡の先では、まだ茨が軋んでいる。周囲を探してみよう'
       : rpg.phase==='return'
-        ? '🌲 戦闘終了！ 森を歩いて発見を探すか「🏕 生還 / さらに奥へ」'
-        : '🌲 獣の痕跡や古い祠へ近づき、地点そのものをタップして調べよう';
+        ? (rpg.unbanked>0
+          ? '🌲 未帰還の牙 '+rpg.unbanked+'個。探索を続けるか、生還して確定'
+          : '🌲 周囲を確かめるか、キャンプへ戻ろう')
+        : '🌲 森の音や足元の違和感を探そう。気になる地点は直接タップ';
     if(hint.textContent!==label) hint.textContent=label;
+  }
+
+  // Victory offers a real choice: bank the bag or investigate an unclaimed cue.
+  // Never name a location before the player has inspected it.
+  function forestReturnTeaser(found,crafted=false) {
+    // Victory should invite curiosity, not claim the hero smelled soil before
+    // reaching the earned shrine-first scent radius or inspecting the tracks.
+    if (!found.has('traces')) return '森の奥に、まだ確かめていない気配がある。';
+    // Before either branch is investigated, leave the order to the player.
+    // Sensory signs match the earned fork marks; neither site is named.
+    if (!found.has('shrine') && !found.has('hollow'))
+      return '二手に分かれた踏み跡には、苔の湿りと折れた茨が残る。どちらを先に追う？';
+    if (!found.has('shrine')) return '苔の間から冷たい風が流れている。';
+    if (!found.has('hollow')) return crafted
+      ? '茨の奥から硬い音が響く。鍛えた剣を手に、何があるか確かめよう。'
+      : '茨の奥から硬い音が響く。剣がなくても手前の茨なら探れそうだ。近づいて確かめよう。';
+    return '';
+  }
+
+  // The camp invitation must preserve the player's earned fork, regardless
+  // of which site was visited first or whether a sword has been forged.
+  // Clues are not navigation, and neither unvisited site is named.
+  function forestRevisitAction(found) {
+    if (!found.has('traces')) return '🗺 もう一度、森へ遠征';
+    if (!found.has('shrine') && !found.has('hollow'))
+      return '🌲 二手の踏み跡を確かめに再遠征';
+    if (!found.has('shrine')) return '🍃 苔の湿りを確かめに再遠征';
+    if (!found.has('hollow')) return '🌿 茨の軋みを確かめに再遠征';
+    // Both landmarks were deliberately found: offer a revisit, not a fake new clue.
+    return '🌲 敵から鍛冶素材を集めに再遠征';
   }
 
   function showRpgPanel() {
@@ -2674,30 +3755,100 @@
     const camp = rpg.phase === 'camp';
     panel.classList.toggle('hidden', !(result || camp));
 
-    document.getElementById('rpgKeepExploring').classList.toggle('hidden', !result);
-    document.getElementById('rpgReturn').classList.toggle('hidden', !result);
-    document.getElementById('rpgPush').classList.toggle('hidden', !result);
+    const unexploredCue=(result || (camp && state.forestFinds.has('traces')))?forestReturnTeaser(state.forestFinds,rpg.crafted):'';
+    const keepExploring=document.getElementById('rpgKeepExploring');
+    keepExploring.classList.toggle('hidden', !result);
+    // The nearby clue is optional, but continuing risks everything not yet banked.
+    // Keep that stake on the actual decision button rather than only in a status badge.
+    const unsecuredRisk=rpg.unbanked>0?'（未帰還の牙'+rpg.unbanked+'個・敗北で喪失）':'';
+    keepExploring.textContent=(unexploredCue?'🌲 気配を追って調べる':'🌲 森の探索を続ける')+unsecuredRisk;
+    const returnButton=document.getElementById('rpgReturn');
+    returnButton.classList.toggle('hidden', !result);
+    // Make the actual safe-return payoff visible on the thumb-reachable action.
+    // The bag is still provisional until the player explicitly returns alive.
+    if (result) {
+      // The return decision becomes meaningful when this unsecured haul
+      // crosses the first smithing threshold. Do not claim that crafting
+      // already happened or advertise a reward that can be lost in combat.
+      const forgeOnReturn=!rpg.crafted && rpg.unbanked>0 &&
+        rpg.banked<rpgRules.COST && rpg.banked+rpg.unbanked>=rpgRules.COST;
+      // A forged sword has a different next-trip payoff. Only the living
+      // return can turn provisional fangs into a spendable sharpening cost.
+      const temperOnReturn=rpg.crafted && !rpg.tempered && rpg.unbanked>0 &&
+        rpg.banked<rpgRules.TEMPER_COST &&
+        rpg.banked+rpg.unbanked>=rpgRules.TEMPER_COST;
+      returnButton.textContent=rpg.unbanked>0
+        ? forgeOnReturn
+          ? '🏕 牙'+rpg.unbanked+'個を持ち帰る（剣を作れる）'
+          : temperOnReturn
+            ? '🏕 牙'+rpg.unbanked+'個を持ち帰る（剣を研ぎ直せる）'
+            : '🏕 牙'+rpg.unbanked+'個を倉庫へ持ち帰る'
+        : '🏕 無事に帰還する（素材なし）';
+    }
+    const pushDeeper=document.getElementById('rpgPush');
+    pushDeeper.classList.toggle('hidden', !result);
+    const medicine=document.getElementById('rpgFieldMedicine');
+    const canMedicate=result && ginji && rpg.unbanked>0 && ginji.hp>0 && ginji.hp<ginji.maxHp;
+    medicine.classList.toggle('hidden', !canMedicate);
+    if (canMedicate) medicine.textContent='🌿 牙1個を薬にする（HP +'+Math.min(rpgRules.FIELD_MEDICINE_HEAL,Math.ceil(ginji.maxHp-ginji.hp))+'・次の陣へ／残り'+(rpg.unbanked-1)+'個は敗北で喪失）';
+    const lure=document.getElementById('rpgLurePatrol');
+    lure.classList.toggle('hidden', !(result && rpg.unbanked>0));
+    if (result && rpg.unbanked>0) lure.textContent='🪤 牙1個を囮にする（次の陣は敵2体／残り'+(rpg.unbanked-1)+'個）';
+    // The next wave is a different commitment from inspecting this cleared forest.
+    // Show the actual HP and unsecured bag before the player accepts that risk.
+    if (result && ginji) pushDeeper.textContent='⚔ 次の陣・敵3体に挑む（HP '+Math.max(0,Math.floor(ginji.hp))+'/'+ginji.maxHp+
+      '・未帰還の牙 '+rpg.unbanked+'個'+(rpg.unbanked>0?'／敗北で喪失':'')+'）';
     document.getElementById('rpgForge').classList.toggle('hidden', !camp || rpg.crafted);
-    document.getElementById('rpgDepart').classList.toggle('hidden', !camp);
+    const depart=document.getElementById('rpgDepart');
+    depart.classList.toggle('hidden', !camp);
+    depart.textContent=forestRevisitAction(state.forestFinds);
     document.getElementById('rpgBackToMap').classList.toggle('hidden', !camp || new URLSearchParams(location.search).get('from') !== 'discovered-wood');
 
     document.getElementById('rpgBank').textContent =
-      '🎒 未帰還素材 ' + rpg.unbanked + ' / 倉庫のゴブリンの牙 ' + rpg.banked;
+      '🎒 未帰還素材 ' + rpg.unbanked + ' / 倉庫のゴブリンの牙 ' + rpg.banked +
+      (lastCampSaveSucceeded===false ? '（未保存の成果あり）' : '');
     const forge = document.getElementById('rpgForge');
     forge.disabled = rpg.banked < rpgRules.COST;
     forge.textContent = '⚒ 風裂きの剣を製作（牙 ' + rpgRules.COST + '個）';
     forge.classList.toggle('opacity-40', forge.disabled);
     forge.classList.toggle('cursor-not-allowed', forge.disabled);
+    const temper=document.getElementById('rpgTemper');
+    temper.classList.toggle('hidden', !camp || !rpg.crafted || rpg.tempered);
+    temper.disabled=rpg.banked<rpgRules.TEMPER_COST;
+    temper.textContent='⚒ 牙 '+rpgRules.TEMPER_COST+'個で剣を研ぎ直す（攻撃+4）';
+    temper.classList.toggle('opacity-40',temper.disabled);
+    const unsavedCampOutcome=lastCampSaveSucceeded===false &&
+      ['returned','crafted','tempered'].includes(rpg.lastOutcome);
     document.getElementById('rpgTitle').textContent = result ? '敵を退けた！ 帰還する？' :
-      (rpg.lastOutcome === 'defeated' ? '敗北。素材を失った……' :
-       rpg.lastOutcome === 'crafted' ? '鍛冶師の剣が完成！' : '無事に生還！');
+      (unsavedCampOutcome ? '⚠ 保存できない（成果はこの画面限り）' :
+       rpg.lastOutcome === 'defeated' ? '敗北。素材を失った……' :
+       rpg.lastOutcome === 'crafted' ? '鍛冶師の剣が完成！' :
+       rpg.lastOutcome === 'tempered' ? '風裂きの剣を研ぎ直した！' :
+       rpg.lastOutcome === 'returned' ? '無事に生還！' :
+       camp && state.forestFinds.has('traces') && (!state.forestFinds.has('shrine') || !state.forestFinds.has('hollow'))
+         ? '森には、まだ確かめていない気配がある' : 'キャンプで再開');
+    // Tie the decision to the actual next craft, not just a generic risk warning.
+    const safeTotal=rpg.banked+rpg.unbanked;
+    const temperProspect=rpg.crafted
+      ? rpg.tempered ? '研ぎ直し済み（攻撃+4）。' :
+        safeTotal>=rpgRules.TEMPER_COST ? '今帰れば牙で剣を研ぎ直せる（攻撃+4）。' :
+        '研ぎ直しまで牙あと'+(rpgRules.TEMPER_COST-safeTotal)+'個（攻撃+4）。'
+      : '';
+    const craftProspect=rpg.crafted ? '鍛冶剣は装備済み。'+temperProspect
+      : safeTotal>=rpgRules.COST ? '今帰れば鍛冶剣を作れる。'
+      : '今帰っても鍛冶剣まで牙あと'+(rpgRules.COST-safeTotal)+'個。';
     document.getElementById('rpgInfo').textContent = result
-      ? '倒した魔物の牙は、まだ背嚢の中。生きて帰れば鍛冶の素材になる。奥へ進めば戦利品は増えるが、敗北すると今回の背嚢を失う。'
+      ? '今帰れば牙'+rpg.unbanked+'個を確保。'+craftProspect+
+        'さらに奥へ進めば素材は増えるが、敗北すると今回の牙'+rpg.unbanked+'個を失う。'+
+        (unexploredCue?' '+unexploredCue+' 気になるなら森を調べよう。':'')
       : (rpg.lastOutcome === 'defeated'
          ? '今回の未帰還素材は失った。以前に倉庫へ持ち帰った分と制作済みの武器は残る。'
          : rpg.crafted
-           ? '鍛冶師が仕立てた風裂きの剣を装備。次の遠征では攻撃が強まり、痕跡の先の石門を覆う茨も切り開ける。'
-           : '倉庫に集めたゴブリンの牙3個から、鍛冶師が風裂きの剣を作れる。');
+           ? '鍛冶師が仕立てた風裂きの剣を装備。'+temperProspect+'次の遠征では攻撃が強まる。'+(state.forestFinds.has('shrine') && state.forestFinds.has('hollow') ? '発見済みの場所は調査済み。次の遠征では敵から鍛冶用の素材を集めよう。持ち帰れるのは生還した分だけ。' : '森で気になった場所をもう一度確かめよう。')
+           : rpg.banked>=rpgRules.COST
+             ? '倉庫の牙'+rpg.banked+'個で風裂きの剣を製作できる。'
+             : '鍛冶剣まで牙あと'+(rpgRules.COST-rpg.banked)+'個。'+(state.forestFinds.has('shrine') && state.forestFinds.has('hollow') ? '発見済みの場所は調査済み。次の遠征で敵から素材を集めて生還しよう。' : '次の遠征で素材を持ち帰ろう。'))+
+        (camp && unexploredCue ? ' '+unexploredCue : '');
   }
 
   document.getElementById('rpgOpenResults').addEventListener('click',showRpgPanel);
@@ -2705,8 +3856,13 @@
     if(rpg.phase==='return') document.getElementById('rpgPanel').classList.add('hidden');
   });
   document.getElementById('rpgReturn').addEventListener('click', () => {
+    const securedFangs=rpg.unbanked;
     if (!rpgRules.returnAlive(rpg, ginji && ginji.hp)) return;
-    saveActionProgress();
+    // Celebrate only after the returned haul is actually saved. A failed
+    // write still shows the existing save warning, not a false success cue.
+    const saved=saveActionProgress();
+    lastCampSaveSucceeded=saved;
+    if (securedFangs>0 && saved) { sfx.play('coin'); sfx.haptic([18,45,24]); }
     updateRpgStatus();
     showRpgPanel();
   });
@@ -2717,10 +3873,38 @@
     updateRpgStatus();
     showRpgPanel();
   });
+  document.getElementById('rpgFieldMedicine').addEventListener('click', () => {
+    if (!ginji) return;
+    const healed=rpgRules.useFieldMedicine(rpg,ginji.hp,ginji.maxHp);
+    if (healed===null) return;
+    ginji.hp=healed;
+    state.waveCount++;
+    spawnEnemyWave(state.waveCount);
+    updateRpgStatus();
+    showRpgPanel();
+  });
+  document.getElementById('rpgLurePatrol').addEventListener('click', () => {
+    if (!rpgRules.lurePatrol(rpg)) return;
+    state.waveCount++;
+    spawnEnemyWave(state.waveCount, 2);
+    updateRpgStatus();
+    showRpgPanel();
+  });
   document.getElementById('rpgForge').addEventListener('click', () => {
     if (!rpgRules.forge(rpg)) return;
-    saveActionProgress();
-    sfx.play('heavy');
+    // Crafting remains visible in this session if storage fails, but never
+    // celebrate a forged item as secured until the current save succeeds.
+    const saved=saveActionProgress();
+    lastCampSaveSucceeded=saved;
+    if (saved) sfx.play('heavy');
+    updateRpgStatus();
+    showRpgPanel();
+  });
+  document.getElementById('rpgTemper').addEventListener('click', () => {
+    if (!rpgRules.temper(rpg)) return;
+    const saved=saveActionProgress();
+    lastCampSaveSucceeded=saved;
+    if (saved) sfx.play('heavy');
     updateRpgStatus();
     showRpgPanel();
   });
@@ -2749,6 +3933,16 @@
     lastTimestamp = now;
     const nowSec = now / 1000;
 
+    // A shrine or gate decision must not expose an immobile player to hits.
+    // Freeze combat, projectiles and timers while either choice sheet is open.
+    // lastTimestamp still advances above, avoiding a time jump on dismissal.
+    if (!document.getElementById('forestShrineChoice').classList.contains('hidden') ||
+        !document.getElementById('forestGateChoice').classList.contains('hidden')) {
+      renderScene();
+      requestAnimationFrame(gameLoop);
+      return;
+    }
+
     if (state.kabukiBurstTimer > 0) {
       state.kabukiBurstTimer = Math.max(0, state.kabukiBurstTimer - dt);
       if (ginji && Math.random() < 0.35) {
@@ -2770,6 +3964,10 @@
       } else if (f === sasuke) {
         input = state.isPartnerAI ? sampleCompanionAI(f) : samplePlayer2Input();
       } else {
+        // Preserve the player's earned strike window if an ally downs the
+        // guardian before a normal player hit can connect.
+        window.CrownlessForestDiscoveries.pauseGuardianOpening(f,dt,nowSec);
+        window.CrownlessForestDiscoveries.pauseGuardianCounter(f,ginji,dt,nowSec);
         input = sampleEnemyAI(f, nowSec);
       }
       updateFighter(f, input, dt);
@@ -2830,6 +4028,47 @@
     if (ginji) {
       const targetCamX = Math.max(0, Math.min(WORLD.maxX - virtualW + 40, ginji.x - virtualW * 0.38));
       state.cameraX += (targetCamX - state.cameraX) * Math.min(1, dt * 6);
+      if (castleBridgePreview) {
+        if (ginji.x >= 520) state.bridgeCrossed = true;
+        document.body.dataset.cbHint = String(rpg.phase !== 'fight' || state.forestFinds.size > 0 || ginji.x >= 605);
+        if (state.vanguard && sasuke) {
+          const vg = state.vanguard;
+          vg.animTime += dt * 10;
+          const leader = sasuke.state !== 'DEAD' ? sasuke : ginji;
+          const targetX = leader.x - (ginji.facing || 1) * 52;
+          const targetZ = Math.max(WORLD.minZ + 8, Math.min(302, leader.z + 6));
+          const dx = targetX - vg.x;
+          const dz = targetZ - vg.z;
+          const dist = Math.hypot(dx, dz);
+          if (dist > 6) {
+            const moveSpeed = dist > 90 ? 210 : 165;
+            const step = Math.min(dist, moveSpeed * dt);
+            vg.x += (dx / dist) * step;
+            vg.z += (dz / dist) * step;
+            vg.x = Math.max(WORLD.minX, Math.min(WORLD.maxX, vg.x));
+            if (vg.x >= 445 && vg.x <= 715) vg.z = Math.min(vg.z, 304);
+            vg.facing = Math.abs(dx) > 1.5 ? (dx >= 0 ? 1 : -1) : (ginji.facing || 1);
+            vg.state = dist > 90 ? 'RUN' : 'WALK';
+          } else {
+            vg.facing = ginji.facing || 1;
+            vg.state = 'IDLE';
+          }
+          vg.y = getGroundHeightAt(vg.x, vg.z);
+        }
+        const mmPlayer = document.getElementById('cbMinimapPlayer');
+        if (mmPlayer) {
+          const t = Math.max(0, Math.min(1, (ginji.x - 100) / 800));
+          const mx = (15 + t * 50).toFixed(1);
+          const my = (58 - t * 34).toFixed(1);
+          mmPlayer.setAttribute('transform', `translate(${mx}, ${my})`);
+        }
+        const qBridge = document.getElementById('cbQuestBoxBridge');
+        if (qBridge) qBridge.textContent = state.bridgeCrossed ? '☑' : '☐';
+        const qCount = document.getElementById('cbQuestTracesCount');
+        if (qCount) qCount.textContent = `${Math.min(3, state.forestFinds.size)}`;
+        const qTraces = document.getElementById('cbQuestBoxTraces');
+        if (qTraces) qTraces.textContent = state.forestFinds.size >= 3 ? '☑' : '☐';
+      }
     }
     updateContextualButtons();
     updateForestExploreHint();
@@ -2841,6 +4080,9 @@
     applyCombatInputMode();
     initStage();
     updateRpgStatus();
+    // A saved living return must reopen the smith / next-expedition choices.
+    // In an interrupted fight the usual combat screen remains visible.
+    showRpgPanel();
     requestAnimationFrame(gameLoop);
   };
 })();

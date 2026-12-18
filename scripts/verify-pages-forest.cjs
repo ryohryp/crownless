@@ -35,8 +35,12 @@ const excluded=new Set(['.git','.github','.visual-director','.vscode','art-sourc
     for(const width of [360,390,430]){
       const context=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true});const page=await context.newPage(),errors=[],missing=[];
       page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400)missing.push(r.url());});
-      await page.goto(base+'/',{waitUntil:'networkidle'});
+      await page.goto(base+'/expedition.html',{waitUntil:'networkidle'});
       await page.locator('[data-action="mode"][data-value="demo"]').click();
+      const forestPin=page.locator('.nearby-track-tile.selected .nearby-track-name');
+      assert.equal((await forestPin.innerText()).trim(),'囁きの森','the actual tile-map renderer must show the forest by name');
+      assert.equal(await page.locator('.nearby-card-actions button[data-action="depart"][data-value="wood"]').isVisible(),true,'canonical forest expedition must be the visible primary action');
+      await page.locator('[data-action="nearby-view"][data-value="detail"]').click();
       await page.locator('[data-action="action-forest-lab"]').first().click();
       await page.waitForFunction(()=>window.CrownlessForestReadout?.().assetsReady&&window.CrownlessForestReadout().heroAnimation.walkReady);
       assert(!new URL(page.url()).searchParams.has('actor'),'normal game needs no preview flag');
