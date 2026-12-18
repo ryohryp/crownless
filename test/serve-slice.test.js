@@ -31,6 +31,7 @@ test('serve-slice loopback server correctly allows playable slice assets', async
     });
 
     assert.equal(await get('/expedition.html'), 200);
+    assert.equal(await get('/trace-proto.html'), 200);
     assert.equal(await get('/gemini-feel-lab.html'), 200);
     assert.equal(await get('/ruin-run.html'), 200);
     assert.equal(await get('/src/voxel-rpg-ruin/main.js'), 200);
