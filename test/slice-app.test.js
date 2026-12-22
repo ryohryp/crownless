@@ -272,6 +272,57 @@ test('safe return with sufficient materials offers direct forge handoff without 
   assert.equal(E.parse(b.store.get(key)).owned.includes('forged_fang'),true);
 });
 
+test('first forest craft handoff offers an equipped rematch through the actual action route', () => {
+  const key='crownless-expedition-v1-demo';
+  const b=browser({},false,false,true);
+  const saved=()=>E.parse(b.store.get(key));
+  b.click('mode','demo');
+  b.click('tab','explore');
+  b.click('depart','wood');
+  const wolfRoute=[21,22,23,18,13,8];
+  for (const id of wolfRoute) b.click('field-step',String(id));
+  assert.equal(saved().expedition.enemy.kind,'wolf');
+  b.click('auto-fight');
+  assert.equal(saved().materials.wolfFang,0,'fang is not banked in the field');
+  for (const id of [13,18,17,18,13,8,9,4]) b.click('field-step',String(id));
+  const returned=saved();
+  assert.equal(returned.report.died,false);
+  assert.equal(returned.materials.wolfFang,2);
+  assert.equal(returned.scrap,11);
+  assert.match(b.html(),/data-action="report-forge"/);
+  b.click('report-forge');
+  assert.equal(saved().activeCharacter,1);
+  assert.equal(saved().materials.wolfFang,2);
+  b.click('craft-item','forged_fang');
+  assert.equal(saved().materials.wolfFang,0);
+  assert.equal(saved().scrap,7);
+  const crafted=b.store.get(key);
+  b.click('craft-item','forged_fang');
+  assert.equal(b.store.get(key),crafted,'repeat craft does not consume more material');
+  const reload=browser({'crownless-expedition-mode':'demo',[key]:crafted},false,false,true);
+  reload.click('tab','gear');
+  reload.click('craft-item','forged_fang');
+  assert.equal(reload.store.get(key),crafted,'reload cannot duplicate the crafted weapon');
+  b.click('character','0');
+  b.click('equip','forged_fang');
+  assert.equal(saved().equipped,'forged_fang');
+  assert.match(b.html(),/この装備で囁きの森へもう一度/,'direct forge route must retain the return destination');
+  const prepared=saved();
+  const walk=(s)=>wolfRoute.reduce((n,id)=>E.act(n,'field-step:'+id),E.start(s,'wood'));
+  const baseline=walk(E.equip(prepared,'rust'));
+  b.click('depart','wood');
+  for (const id of wolfRoute) b.click('field-step',String(id));
+  const upgraded=saved();
+  assert.deepEqual(upgraded.expedition.enemy,baseline.expedition.enemy);
+  const oldHp=baseline.expedition.enemy.hp;
+  const newHp=upgraded.expedition.enemy.hp;
+  const baseDamage=oldHp-E.act(baseline,'strike').expedition.enemy.hp;
+  b.click('strike');
+  const craftedDamage=newHp-saved().expedition.enemy.hp;
+  assert.equal(baseDamage,7);
+  assert.equal(craftedDamage,10);
+});
+
 test('forge handoff never appears on failure or while duplicate loot is unresolved', () => {
   const k='crownless-expedition-v1-demo',base=E.initial();
   const report={died:true,place:'wood',depth:1,scrap:0,gear:[],newGear:[],duplicates:[],hp:0,cleared:[],materials:{...base.materials}};
