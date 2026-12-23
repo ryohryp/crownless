@@ -990,6 +990,10 @@
         (!state.ownedTools?.includes(E.SCOUT_LANTERN.id) &&
           state.scrap >= E.SCOUT_LANTERN.scrap &&
           (state.materials?.[E.SCOUT_LANTERN.material] || 0) >= E.SCOUT_LANTERN.count))) {
+      // Keep the return destination until the traveler equips the new craft.
+      // The usual next-expedition affordance must also survive the direct forge route.
+      lastReturnedPlace = state.report.place;
+      prioritizeReinforcement = false;
       state = E.switchCharacter({...state,report:null},1);
       tab='gear'; notice='持ち帰った素材を鍛冶師に渡した。製作できる装備・道具を選ぼう。';
     }
